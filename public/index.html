@@ -219,6 +219,10 @@ nav.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#7c62df,
 .cube::after{content:'';position:absolute;left:-6px;right:-6px;bottom:-8px;height:12px;background:radial-gradient(closest-side, rgba(0,0,0,.55), transparent);transform:translateZ(-10px)}
 @media (max-width:900px){.hero{grid-template-columns:1fr;padding:24px 20px}.hero h2{font-size:32px}.gyro-wrap{height:200px;order:-1}.gyro{width:160px;height:160px}.gyro .ring{border-width:11px}}
 @media (prefers-reduced-motion: reduce){.gyro,.gyro .core,.chip3d{animation:none}.cube{transition:none}.rv{opacity:1;transform:none;transition:none}}
+.gcap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;background:rgba(21,24,51,.82);border:1px solid var(--edge);color:var(--text);border-radius:999px;padding:9px 16px;font-size:13px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 26px -10px rgba(0,0,0,.8);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;animation:capin .6s ease}
+.gcap b{color:var(--gold2);font-weight:600}
+.gcap span{color:var(--muted)}
+@keyframes capin{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:1100px){.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
 @media (max-width:700px){
@@ -290,6 +294,7 @@ nav.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#7c62df,
       <div class="mapbox" id="mapbox">
         <div id="globe" role="img" aria-label="Interactive 3D globe: country colour and height show the selected measure"></div>
         <svg id="map" role="img" aria-label="World choropleth map"></svg>
+        <button type="button" class="gcap" id="gcap" hidden></button>
         <div class="viewtog" role="group" aria-label="Map view"><button type="button" id="vGlobe" aria-pressed="true">3D globe</button><button type="button" id="vFlat" aria-pressed="false">Flat map</button></div>
         <div class="mapctl">
           <button type="button" id="zin" aria-label="Zoom in">+</button>
@@ -674,16 +679,40 @@ function renderSkyline(arr,m){
 let centroids=null;
 function centroidOf(c){ if(!gFeatures) return null; if(!centroids){ centroids={}; gFeatures.forEach(f=>{ centroids[f.id]=d3.geoCentroid(f); }); } return centroids[c.num]||null; }
 function updateArcs(){
-  if(!G) return; const oc=S.byIso[$('origin')?$('origin').value:'GHA']; const o=oc&&centroidOf(oc); if(!o){ G.arcsData([]); G.ringsData([]); return; }
-  let targets=[];
-  if(S.metric==='opp'||S.tab==='opp'||S.tab==='prod') targets=S.data.filter(c=>c.opp!=null&&c.iso3!==oc.iso3&&(!S.region||c.reg===S.region)).sort((a,b)=>b.opp-a.opp).slice(0,8);
-  if(S.sel&&S.sel!==oc.iso3&&!targets.some(t=>t.iso3===S.sel)) targets.push(S.byIso[S.sel]);
+  if(!G) return;
+  const src=S.byIso[S.focus]||S.byIso[S.sel]||S.byIso[$('origin')?$('origin').value:'GHA']; const oc=src; const o=src&&centroidOf(src); if(!o){ G.arcsData([]); G.ringsData([]); return; }
+  const score=c=>c.oppBase!=null?c.oppBase:c.opp;
+  let targets=S.data.filter(c=>score(c)!=null&&c.iso3!==src.iso3&&centroidOf(c)&&(!S.region||c.reg===S.region)).sort((a,b)=>score(b)-score(a)).slice(0,8);
   const arcs=targets.map(t=>{ const d=centroidOf(t); return d?{sLat:o[1],sLng:o[0],eLat:d[1],eLng:d[0],sel:t.iso3===S.sel}:null; }).filter(Boolean);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   G.arcsData(arcs).arcStartLat('sLat').arcStartLng('sLng').arcEndLat('eLat').arcEndLng('eLng')
-   .arcColor(a=>a.sel?['rgba(240,190,104,1)','rgba(240,190,104,.9)']:['rgba(240,190,104,.95)','rgba(195,173,255,.85)'])
+   .arcColor(()=>['rgba(240,190,104,.95)','rgba(195,173,255,.85)'])
    .arcStroke(a=>a.sel?0.9:0.55).arcAltitudeAutoScale(0.42).arcDashLength(0.45).arcDashGap(0.18).arcDashAnimateTime(reduce?0:2600);
   G.ringsData([{lat:o[1],lng:o[0]}]).ringColor(()=>t=>`rgba(240,190,104,${1-t})`).ringMaxRadius(5).ringPropagationSpeed(2.2).ringRepeatPeriod(reduce?0:1500);
+}
+/* ---------- idle tour: shift focus to a random country ---------- */
+let lastAct=Date.now(), lastTour=0;
+function hideCap(){ const c=$('gcap'); if(c) c.hidden=true; }
+function showCap(c){
+  const cap=$('gcap'); if(!cap) return; cap.textContent='';
+  const t1=document.createElement('span'); t1.textContent='Exploring ';
+  const b=document.createElement('b'); b.textContent=c.n;
+  const t2=document.createElement('span'); t2.textContent=' · opportunity '+fmt(c.opp,'score')+' · arcs show its top markets · tap to open';
+  cap.append(t1,b,t2); cap.hidden=false; cap.onclick=()=>select(c.iso3);
+}
+function tourStep(){
+  const pool=S.data.filter(c=>c.oppBase!=null&&centroidOf(c)&&c.iso3!==S.focus);
+  if(!pool.length) return; const c=pool[Math.floor(Math.random()*pool.length)];
+  S.focus=c.iso3; stopSpin(); flyTo(c.iso3); updateArcs(); showCap(c); lastTour=Date.now();
+}
+function initTour(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const act=()=>{ lastAct=Date.now(); };
+  ['pointerdown','keydown','wheel','touchstart','scroll'].forEach(ev=>addEventListener(ev,act,{passive:true}));
+  let lastMove=0; addEventListener('pointermove',()=>{ const n=Date.now(); if(n-lastMove>500){ lastMove=n; act(); } },{passive:true});
+  let onScreen=true;
+  if('IntersectionObserver' in window){ new IntersectionObserver(es=>{ onScreen=es[0].isIntersecting; }).observe($('mapbox')); }
+  setInterval(()=>{ const n=Date.now(); if(S.view==='globe'&&G&&onScreen&&!document.hidden&&n-lastAct>12000&&n-lastTour>9000) tourStep(); },1000);
 }
 function initTilt(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(hover: none)').matches) return;
@@ -828,7 +857,7 @@ function renderAccess(p,c){
   if(!prod) p.appendChild(el('p','hint','Enter a product in the Advisor to screen product-specific rules (EUDR, SPS, cosmetics, data, licensing…).'));
   if(c.oppBase!=null){ const n=el('p','hint','Opportunity '+fmt(c.oppBase,'score')+' on data'+(c.acc.bonus?' + '+c.acc.bonus+' access':'')+(c.acc.penalty?' − '+c.acc.penalty+' barriers':'')+' = '+fmt(c.opp,'score')); n.style.marginTop='8px'; p.appendChild(n); }
 }
-function select(iso,quiet){ S.sel=iso; if(!quiet) flyTo(iso); paintMap(); renderProfile(); if(!quiet&&window.innerWidth<1100) $('profile').scrollIntoView({behavior:'smooth',block:'start'}); }
+function select(iso,quiet){ S.sel=iso; if(!quiet){ S.focus=null; hideCap(); stopSpin(); flyTo(iso); } paintMap(); renderProfile(); if(!quiet&&window.innerWidth<1100) $('profile').scrollIntoView({behavior:'smooth',block:'start'}); }
 
 /* ---------- ranking ---------- */
 function renderRank(){
@@ -1142,7 +1171,8 @@ async function boot(){
     $('vintage').lastChild.textContent='World Bank WDI · '+data.length+' countries · data to '+years;
     initStars();
     initMap(world); initSearch(); renderAll(); renderProfile(); renderCommodities(); initConverter(); heroStats(); initReveal();
-    select('GHA',true);
+    { const big=S.data.filter(c=>c.v.ny_gdp_mktp_cd&&c.oppBase!=null).sort((a,b)=>b.v.ny_gdp_mktp_cd[0]-a.v.ny_gdp_mktp_cd[0]).slice(0,40); const pick=big[Math.floor(Math.random()*big.length)]||S.byIso.GHA; select(pick.iso3,true); setTimeout(()=>{ stopSpin(); flyTo(pick.iso3); },400); }
+    initTour();
     loadStatus();
   }catch(e){ $('vintage').lastChild.textContent='Could not load data.'; console.error(e); }
 }
