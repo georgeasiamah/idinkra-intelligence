@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iDINKRA Intelligence · Global Trade & Market Intelligence</title>
-<meta name="description" content="AI-powered economic, trade, market, sustainability and regulatory intelligence on a world map. Part of The iDINKRA Group.">
+<meta name="description" content="Economic, trade, market, sustainability and regulatory intelligence on a world map. Part of The iDINKRA Group.">
 <link rel="icon" type="image/png" href="brand/favicon-32.png">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <meta name="theme-color" content="#0D0F22">
@@ -257,7 +257,7 @@ nav.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#7c62df,
     <div class="hero-copy">
       <div class="eyebrow">iDINKRA Intelligence · Global trade &amp; market board</div>
       <h2 id="heroTitle">See where the world will buy what you make.</h2>
-      <p>Demand, prices, rules, currencies and risk for every market, scored and explained by an AI analyst.</p>
+      <p>Demand, prices, rules, currencies and risk for every market, scored and explained by the iDINKRA analyst.</p>
       <div class="hero-cta">
         <a class="btn" href="#advisor">Find markets for my product</a>
         <a class="btn ghost" href="#mapbox">Explore the globe</a>
@@ -336,8 +336,8 @@ nav.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#7c62df,
 
   <div style="margin-top:12px">
     <section class="card" id="advisor">
-      <h2>AI Market &amp; Trade Potential Advisor</h2>
-      <p class="hint">Tell us what you sell and where from. We score every market on the data, then the AI analyst picks and explains the best targets.</p>
+      <h2>iDINKRA Market &amp; Trade Potential Advisor</h2>
+      <p class="hint">Tell us what you sell and where from. We score every market on the data, then the iDINKRA analyst picks and explains the best targets.</p>
       <div class="advgrid"><div>
       <form id="advForm">
         <label class="f" for="product">Product or service</label>
@@ -376,7 +376,7 @@ nav.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#7c62df,
 
   <footer>
     <div><b>Data:</b> World Bank World Development Indicators (via the Open Numbers mirror), latest available year per country: mostly 2024–2025; tariffs and logistics 2022. Indicators refresh automatically from the World Bank API; product trade data comes live from UN Comtrade (cached up to 14 days). Figures in current US$ unless stated.</div>
-    <div><b>Opportunity score (0–100):</b> percentile blend of import demand (imports of your product when an HS code is chosen, plus its growth), GDP growth, income per head, trade openness, tariff level, logistics performance and price stability, weighted by the emphasis you choose. <b>Regulatory layer:</b> regulatory ease index blends World Bank B-READY International Trade scores (2024–25), LPI customs efficiency (2022), import clearance time (Enterprise Surveys) and tariffs. Product rules screen sanctions, EUDR, SPS, animal-product listing, halal, cosmetics, data protection, financial licensing, conflict minerals, product registration, current US tariffs, and preferential access (ECOWAS, AfCFTA, EU EPA/EBA/GSP, UK agreements/DCTS, AGOA); rules reviewed 17 Nov 2026 and indicative only. AI analysis is generated from these figures plus general knowledge and should be checked before commercial decisions.</div>
+    <div><b>Opportunity score (0–100):</b> percentile blend of import demand (imports of your product when an HS code is chosen, plus its growth), GDP growth, income per head, trade openness, tariff level, logistics performance and price stability, weighted by the emphasis you choose. <b>Regulatory layer:</b> regulatory ease index blends World Bank B-READY International Trade scores (2024–25), LPI customs efficiency (2022), import clearance time (Enterprise Surveys) and tariffs. Product rules screen sanctions, EUDR, SPS, animal-product listing, halal, cosmetics, data protection, financial licensing, conflict minerals, product registration, current US tariffs, and preferential access (ECOWAS, AfCFTA, EU EPA/EBA/GSP, UK agreements/DCTS, AGOA); rules reviewed 17 Nov 2026 and indicative only. iDINKRA analysis is AI-assisted, generated from these figures plus general knowledge, and should be checked before commercial decisions.</div>
     <div style="margin-top:6px"><span style="display:inline-flex;align-items:center;gap:10px"><img src="brand/icon-512.png" alt="" width="22" height="22" style="border-radius:5px"> © iDINKRA Intelligence · part of The iDINKRA Group · Economic · Trade · Market · Sustainability · Regulatory analytics</span></div>
   </footer>
 </div>
@@ -808,7 +808,7 @@ function renderProfile(){
   tr.append(spark(c.s.ny_gdp_mktp_kd_zg,'pct','GDP growth'), spark(c.s.ne_imp_gnfs_cd,'usd','Imports'), spark(c.s.fp_cpi_totl_zg,'pct','Inflation'), spark(c.s.eg_fec_rnew_zs,'pct','Renewables share'));
   p.appendChild(tr);
   const bw=document.createElement('div'); bw.style.marginTop='14px';
-  const b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent='AI country brief'; b.id='briefBtn';
+  const b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent='iDINKRA country brief'; b.id='briefBtn';
   const st=document.createElement('div'); st.className='status'; st.id='briefStatus';
   const out=document.createElement('div'); out.className='ai'; out.id='briefOut';
   bw.append(b,st,out); p.appendChild(bw);
@@ -972,18 +972,18 @@ function compact(c){
 }
 function parseJSON(t){ if(t&&typeof t==='object') return t; const s=String(t||''); const a=s.indexOf('{'), b=s.lastIndexOf('}'); return JSON.parse(s.slice(a,b+1)); }
 async function ask(payload, statusEl){
-  statusEl.textContent='AI analyst is working…';
+  statusEl.textContent='iDINKRA analyst is working…';
   try{
     const res=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
-    if(res.status===429){ statusEl.textContent='Too many AI requests. Please wait a minute and try again.'; return null; }
+    if(res.status===429){ statusEl.textContent='Too many analysis requests. Please wait a minute and try again.'; return null; }
     if(!res.ok){ const j=await res.json().catch(()=>({})); throw new Error(j.error||('HTTP '+res.status)); }
     const reader=res.body.getReader(), dec=new TextDecoder(); let text='';
-    for(;;){ const {done,value}=await reader.read(); if(done) break; text+=dec.decode(value,{stream:true}); statusEl.textContent='AI analyst is writing… ('+text.length+' characters)'; }
+    for(;;){ const {done,value}=await reader.read(); if(done) break; text+=dec.decode(value,{stream:true}); statusEl.textContent='iDINKRA analyst is writing… ('+text.length+' characters)'; }
     if(text.includes('[[error:')) throw new Error(text.split('[[error:')[1].replace(']]',''));
     statusEl.textContent='';
     return parseJSON(text);
   }catch(e){
-    statusEl.textContent='The AI analyst could not finish this request ('+e.message+'). Please try again.';
+    statusEl.textContent='The iDINKRA analyst could not finish this request ('+e.message+'). Please try again.';
     return null;
   }
 }
@@ -1026,7 +1026,7 @@ async function runAdvisor(ev){
     if(r.watch&&r.watch.length){ out.appendChild(el('div','sect','Watch-outs')); const u=el('ul','clean'); r.watch.forEach(w=>u.appendChild(el('li',null,w))); out.appendChild(u); }
     if(r.next_steps&&r.next_steps.length){ out.appendChild(el('div','sect','Next steps')); const u=el('ul','clean'); r.next_steps.forEach(w=>u.appendChild(el('li',null,w))); out.appendChild(u); }
     paintMap();
-  }catch(e){ $('advStatus').textContent='The AI reply could not be read. Please try again.'; }
+  }catch(e){ $('advStatus').textContent='The iDINKRA analysis could not be read. Please try again.'; }
 }
 
 async function countryBrief(c){

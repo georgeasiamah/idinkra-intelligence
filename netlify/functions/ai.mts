@@ -39,7 +39,7 @@ Reply with JSON exactly: {"economic":"2 sentences","trade":"2 sentences","market
 
 export default async (req: Request) => {
   if (!process.env.ANTHROPIC_BASE_URL && !process.env.ANTHROPIC_API_KEY)
-    return Response.json({ error: "AI service not active yet (needs one production deploy on a credit-based plan)." }, { status: 503 });
+    return Response.json({ error: "Analysis service not active yet (needs one production deploy on a credit-based plan)." }, { status: 503 });
   let body: any;
   try { body = await req.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400 }); }
   if (JSON.stringify(body).length > 60000) return Response.json({ error: "Request too large." }, { status: 413 });
