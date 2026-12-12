@@ -382,7 +382,7 @@ nav.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#7c62df,
   <footer>
     <div><b>Data:</b> World Bank World Development Indicators (via the Open Numbers mirror), latest available year per country: mostly 2024–2025; tariffs and logistics 2022. Indicators refresh automatically from the World Bank API; product trade data comes live from UN Comtrade (cached up to 14 days). Figures in current US$ unless stated.</div>
     <div><b>Opportunity score (0–100):</b> percentile blend of import demand (imports of your product when an HS code is chosen, plus its growth), GDP growth, income per head, trade openness, tariff level, logistics performance and price stability, weighted by the emphasis you choose. <b>Regulatory layer:</b> regulatory ease index blends World Bank B-READY International Trade scores (2024–25), LPI customs efficiency (2022), import clearance time (Enterprise Surveys) and tariffs. Product rules screen sanctions, EUDR, SPS, animal-product listing, halal, cosmetics, data protection, financial licensing, conflict minerals, product registration, current US tariffs, and preferential access (ECOWAS, AfCFTA, EU EPA/EBA/GSP, UK agreements/DCTS, AGOA); rules reviewed 17 Nov 2026 and indicative only. iDINKRA analysis is AI-assisted, generated from these figures plus general knowledge, and should be checked before commercial decisions.</div>
-    <div style="margin-top:6px"><span style="display:inline-flex;align-items:center;gap:10px"><img src="brand/icon-512.png" alt="" width="22" height="22" style="border-radius:5px"> © iDINKRA Intelligence · part of The iDINKRA Group · Economic · Trade · Market · Sustainability · Regulatory analytics</span></div>
+    <div style="margin-top:6px"><span style="display:inline-flex;align-items:center;gap:10px"><img src="brand/icon-512.png" alt="" width="22" height="22" style="border-radius:5px"> © 2026 iDINKRA Intelligence, a division of The iDINKRA Group · Information service only, not legal, financial or investment advice</span></div>
   </footer>
 </div>
 
@@ -842,6 +842,7 @@ function renderProfile(){
   const out=document.createElement('div'); out.className='ai'; out.id='briefOut';
   bw.append(b,st,out); p.appendChild(bw);
   b.onclick=()=>countryBrief(c);
+  if(window.IDK_HOOKS&&IDK_HOOKS.afterProfile) try{ IDK_HOOKS.afterProfile(c); }catch(e){ console.warn(e); }
 }
 function flagEl(lvl,title,detail){
   const d=el('div','flag'); const b=el('b'); const lv=el('span','lv '+lvl,{high:'HIGH',med:'MEDIUM',info:'NOTE',ok:'ACCESS'}[lvl]); b.append(lv, document.createTextNode(title)); d.append(b, el('p',null,detail)); return d;
@@ -1009,7 +1010,8 @@ function parseJSON(t){ if(t&&typeof t==='object') return t; let s=String(t||'');
     else if(ch==='}'||ch===']'){ st.pop(); cuts.push([i+1,st.slice()]); if(!st.length) break; } }
   for(let k=cuts.length-1;k>=0;k--){ const [p,rest]=cuts[k]; try{ const o=JSON.parse(s.slice(0,p)+rest.slice().reverse().join('')); o._partial=true; return o; }catch(e){} }
   throw new Error('the reply was incomplete'); }
-async function ask(payload, statusEl){
+async function ask(payload, statusEl){ const H=window.IDK_HOOKS; return (H&&H.ask) ? H.ask(askCore, payload, statusEl) : askCore(payload, statusEl); }
+async function askCore(payload, statusEl){
   statusEl.textContent='iDINKRA analyst is working…';
   try{
     const res=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
@@ -1183,10 +1185,14 @@ async function boot(){
     { const big=S.data.filter(c=>c.v.ny_gdp_mktp_cd&&c.oppBase!=null).sort((a,b)=>b.v.ny_gdp_mktp_cd[0]-a.v.ny_gdp_mktp_cd[0]).slice(0,40); const pick=big[Math.floor(Math.random()*big.length)]||S.byIso.GHA; select(pick.iso3,true); setTimeout(()=>{ stopSpin(); flyTo(pick.iso3); },400); }
     initTour();
     loadStatus();
+    window.IDK.ready=true; document.dispatchEvent(new Event('idk:ready'));
   }catch(e){ $('vintage').lastChild.textContent='Could not load data.'; console.error(e); }
 }
+window.IDK={S,M,REG,INC,PRESETS,compact,val,fmt,select,filtered,computeOpp,renderAll,renderProfile,loadHS,hsSearch,pickHS};
 boot();
 })();
 </script>
+<script src="knowledge.js"></script>
+<script src="pro.js"></script>
 </body>
 </html>

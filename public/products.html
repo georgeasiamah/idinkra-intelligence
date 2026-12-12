@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghana export products · iDINKRA Intelligence</title>
+<meta name="description" content="Market intelligence for Ghana and West Africa's main export products: buyer markets, standards and trade fairs.">
+<meta name="theme-color" content="#0D0F22">
+<link rel="icon" type="image/png" href="brand/favicon-32.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+
+</head>
+<body>
+<div class="wrap wide">
+<main id="main">
+
+<div class="eyebrow">Ghana &amp; West Africa</div>
+<h1>Export product profiles</h1>
+<p class="lead">Where the world buys West Africa's main export products, what each market requires and where to meet buyers. Open any product in the board for the full scored analysis.</p>
+<label for="orig">Exporting from</label>
+<select class="in" id="orig" style="max-width:320px"><option value="GHA">Ghana</option><option value="CIV">Côte d'Ivoire</option><option value="NGA">Nigeria</option><option value="TGO">Togo</option><option value="BFA">Burkina Faso</option><option value="SEN">Senegal</option><option value="BEN">Benin</option></select>
+<div id="list" class="grid" style="margin-top:18px"></div>
+<p class="hint" style="margin-top:18px">Import figures from UN Comtrade (latest reported year), loaded live. Standards are indicative, reviewed <span id="rev"></span>; confirm with official sources and buyers.</p>
+
+</main>
+</div>
+<script src="site.js"></script>
+<script src="knowledge.js"></script>
+<script>
+(function(){
+const K=window.IDK_KB, list=document.getElementById('list'), orig=document.getElementById('orig');
+document.getElementById('rev').textContent=K.REVIEWED;
+const usd=v=>v==null?'—':v>=1e9?'$'+(v/1e9).toFixed(1)+'bn':v>=1e6?'$'+(v/1e6).toFixed(0)+'m':v>=1e3?'$'+(v/1e3).toFixed(0)+'k':'$'+Math.round(v);
+const mk=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
+let names={};
+fetch('data/countries.json').then(r=>r.json()).then(d=>{ (d.countries||d).forEach(c=>{ if(c.iso3) names[c.iso3]=c.n||c.name; }); }).catch(()=>{});
+function card(p){
+  const c=mk('article','card'); c.id=p.id;
+  c.append(mk('span','tag',K.FAMILIES[p.fam]?K.FAMILIES[p.fam].l:''), mk('span','tag','HS '+p.hs));
+  const h=mk('h2',null,p.n); h.style.marginTop='6px'; c.appendChild(h);
+  c.appendChild(mk('p',null,p.note));
+  c.appendChild(mk('h3',null,'Watch'));
+  const ul=mk('ul'); p.watch.forEach(w=>ul.appendChild(mk('li',null,w))); c.appendChild(ul);
+  const mkts=mk('div'); mkts.appendChild(mk('h3',null,'Largest importers'));
+  const b=mk('button','btn ghost','Load live import data'); b.type='button';
+  b.onclick=async()=>{ b.disabled=true; b.textContent='Loading from UN Comtrade… (can take 30 seconds)';
+    try{ const r=await fetch('/api/product/importers?hs='+p.hs).then(r=>r.json()); if(r.error) throw new Error(r.error);
+      const t=mk('table'); t.innerHTML='<thead><tr><th>Market</th><th>Imports</th><th>Growth p.a.</th><th>US$/kg</th></tr></thead>'; const tb=mk('tbody');
+      r.rows.slice(0,8).forEach(x=>{ const tr=mk('tr'); tr.append(mk('td',null,names[x.iso3]||x.iso3), mk('td',null,usd(x.value)+' ('+x.year+')'), mk('td',null,x.cagr==null?'—':x.cagr.toFixed(1)+'%'), mk('td',null,x.uv?x.uv.toFixed(2):'—')); tb.appendChild(tr); });
+      t.appendChild(tb); b.replaceWith(t); mkts.appendChild(mk('p','hint','World imports '+usd(r.total)+' · '+r.source));
+    }catch(e){ b.disabled=false; b.textContent='Try again'; mkts.appendChild(mk('p','hint','Could not load: '+e.message)); } };
+  mkts.appendChild(b); c.appendChild(mkts);
+  const fairs=K.leads('NLD',p.n,p.hs).fairs.slice(0,3);
+  c.appendChild(mk('h3',null,'Meet buyers'));
+  const fl=mk('ul'); fairs.forEach(f=>{ const li=mk('li'); const a=mk('a',null,f.t); a.href=f.url; a.target='_blank'; a.rel='noopener'; li.append(a, document.createTextNode(' — '+f.d)); fl.appendChild(li); }); c.appendChild(fl);
+  const go=mk('a','btn','Analyse markets in the board'); go.style.marginTop='10px';
+  const upd=()=>{ go.href='index.html?hs='+p.hs+'&product='+encodeURIComponent(p.n)+'&origin='+orig.value; }; upd(); orig.addEventListener('change',upd);
+  c.appendChild(go);
+  return c;
+}
+K.PRODUCTS.forEach(p=>list.appendChild(card(p)));
+})();
+</script>
+</body>
+</html>

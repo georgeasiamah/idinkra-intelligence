@@ -2,6 +2,7 @@
 // Where an exporting country already sells a product (its reported exports by destination).
 import type { Config } from "@netlify/functions";
 import { ctFetch, storeRows, cached, json, candidateYears, HS_RE, ISO_RE, isoToCt, mode, logUsage } from "../lib/comtrade.mts";
+import { who, internal } from "../lib/auth.mts";
 
 export default async (req: Request) => {
   const u = new URL(req.url);
@@ -26,7 +27,7 @@ export default async (req: Request) => {
       }
       return { hs, origin, year: null, total: null, destinations: [], source: `UN Comtrade (${mode()})`, note: "This country has not reported recent exports of this product." };
     });
-    logUsage("origin", { hs, origin });
+    if (!internal(req)) logUsage("origin", { hs, origin, ...who(req) });
     return json({ ...r.payload, cached: r.cached, fetched_at: r.fetched_at });
   } catch (e) {
     return json({ error: String((e as Error).message ?? e) }, 502, 0);

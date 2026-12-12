@@ -2,6 +2,7 @@
 // Worldwide importers of one HS product: latest value, weight, unit value and growth since a baseline year.
 import type { Config } from "@netlify/functions";
 import { ctFetch, storeRows, cached, json, candidateYears, HS_RE, mode, logUsage } from "../lib/comtrade.mts";
+import { who, internal } from "../lib/auth.mts";
 
 type Out = { iso3: string; year: number; value: number; kg: number | null; uv: number | null; base_year: number | null; base_value: number | null; cagr: number | null };
 
@@ -35,7 +36,7 @@ export default async (req: Request) => {
       const rows = [...latest.values()].sort((a, b) => b.value - a.value);
       return { hs, rows, total: rows.reduce((s, x) => s + x.value, 0), years, base_year: baseYear, source: `UN Comtrade (${mode()})` };
     });
-    logUsage("importers", { hs });
+    if (!internal(req)) logUsage("importers", { hs, ...who(req) });
     return json({ ...r.payload, cached: r.cached, fetched_at: r.fetched_at });
   } catch (e) {
     return json({ error: String((e as Error).message ?? e) }, 502, 0);

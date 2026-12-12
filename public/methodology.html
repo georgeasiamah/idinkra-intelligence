@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology · iDINKRA Intelligence</title>
+<meta name="description" content="How iDINKRA Intelligence builds its opportunity, regulatory ease and financial stability scores.">
+<meta name="theme-color" content="#0D0F22">
+<link rel="icon" type="image/png" href="brand/favicon-32.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+
+</head>
+<body>
+<div class="wrap">
+<main id="main">
+
+<div class="eyebrow">Methodology</div>
+<h1>How the scores work</h1>
+<p class="lead">Every score on the board is built from published data with a fixed, documented method. This page sets out what goes in, how it is weighted and what the scores cannot tell you.</p>
+<div class="note">Version 1.1 · last updated 12 December 2026. Changes to the method are recorded at the foot of this page.</div>
+
+<h2>1. Building blocks: percentile ranks</h2>
+<p>Each indicator is converted into a percentile rank between 0 and 1 across all countries that report it (ties share the average rank). This keeps very different measures, such as dollars of imports and days to clear customs, on one comparable scale and limits the influence of extreme values.</p>
+<ul>
+<li>Where lower is better (tariffs, import clearance time, government debt, currency volatility) the ranking is reversed.</li>
+<li>Import values are log-scaled before ranking, so a market is compared on order of magnitude rather than dominated by the largest economies.</li>
+<li>Inflation is scored by distance from 3%: both very high inflation and deflation rank poorly.</li>
+<li>Each figure uses the latest year a country reports. The year is shown under every figure on the board.</li>
+</ul>
+
+<h2>2. Market opportunity score (0–100)</h2>
+<p>A weighted average of percentile ranks, multiplied by 100. The client chooses the emphasis; the weights are:</p>
+<table>
+<thead><tr><th>Component</th><th>Balanced</th><th>Large markets</th><th>Fast-growing</th><th>Easy entry</th></tr></thead>
+<tbody>
+<tr><td>Import demand (total imports, or imports of the product when an HS code is chosen)</td><td>22%</td><td>42%</td><td>13%</td><td>10%</td></tr>
+<tr><td>GDP growth</td><td>13%</td><td>5%</td><td>37%</td><td>5%</td></tr>
+<tr><td>GDP per head</td><td>13%</td><td>23%</td><td>5%</td><td>5%</td></tr>
+<tr><td>Trade openness</td><td>8%</td><td>5%</td><td>8%</td><td>12%</td></tr>
+<tr><td>Average applied tariff (lower is better)</td><td>8%</td><td>5%</td><td>8%</td><td>18%</td></tr>
+<tr><td>Logistics Performance Index</td><td>8%</td><td>7%</td><td>4%</td><td>12%</td></tr>
+<tr><td>Price stability (inflation near 3%)</td><td>13%</td><td>5%</td><td>15%</td><td>8%</td></tr>
+<tr><td>Regulatory ease index (section 3)</td><td>15%</td><td>8%</td><td>10%</td><td>30%</td></tr>
+<tr><td>Financial stability index (section 4)</td><td>8%</td><td>5%</td><td>5%</td><td>10%</td></tr>
+</tbody></table>
+<p><b>Product mode.</b> When an HS product code is chosen, imports of that product (UN Comtrade) replace total imports with five extra points of weight, and average annual growth in imports of the product since the baseline year is added at 12%. Markets that do not report imports of the product are given a low rank (0.3) rather than excluded, because missing data often means small or informal trade.</p>
+<p><b>Coverage rule.</b> A country is scored only if components carrying at least half of the total weight are available. The exporter's own country is not scored.</p>
+<p><b>Access and barriers adjustment.</b> The rules engine (section 5) then adds points for preferential access and subtracts points for barriers flagged for the product, and the result is held between 0 and 100. Typical values: duty-free agreement access +8, AfCFTA +5, GSP-type preferences +3 to +4; strict animal-product listing −14, EU Deforestation Regulation −10, strict food safety rules −6, extra US tariffs −5, comprehensive sanctions −30. Every adjustment is shown in the country profile, so the client can see why a score moved.</p>
+
+<h2>3. Regulatory ease index (0–100)</h2>
+<p>The average percentile rank of up to five measures of how easy it is to get goods into a country:</p>
+<ul>
+<li>World Bank B-READY International Trade score (2024–25, about 100 economies)</li>
+<li>B-READY International Trade regulatory framework pillar</li>
+<li>Logistics Performance Index customs efficiency score (2022)</li>
+<li>Average days to clear imports through customs (World Bank Enterprise Surveys; lower is better)</li>
+<li>Average applied tariff, weighted mean (lower is better)</li>
+</ul>
+<p>At least two components are required. The index describes general border conditions; product-specific rules are handled separately by the rules engine.</p>
+
+<h2>4. Financial stability index (0–100)</h2>
+<p>The average percentile rank of up to six measures relevant to getting paid and pricing contracts:</p>
+<ul>
+<li>Currency stability: size of the 12-month change against the US dollar, in either direction</li>
+<li>Currency volatility: annualised volatility over the last 30 days (lower is better)</li>
+<li>Foreign-exchange reserves in months of imports (required)</li>
+<li>Central government debt as a share of GDP (lower is better)</li>
+<li>Current account balance as a share of GDP</li>
+<li>Price stability (inflation near 3%)</li>
+</ul>
+<p>At least four components including reserves are required, which stops small territories with patchy data from ranking artificially high.</p>
+
+<h2>5. Rules engine: market access and barriers</h2>
+<p>A rule-based screen detects the product family from the product description and HS code (for example food and agriculture, animal products, deforestation-risk commodities, cosmetics, digital services) and checks each target market for:</p>
+<ul>
+<li>Sanctions regimes</li>
+<li>Product rules such as the EU Deforestation Regulation, food safety and plant health (SPS) regimes, approved-country listing for animal products, halal requirements, cosmetics notification, data protection, financial licensing, conflict minerals and health-product registration</li>
+<li>Current extra tariffs</li>
+<li>Preferential access: ECOWAS, AfCFTA, EU Economic Partnership Agreements, Everything But Arms and GSP, UK trade agreements and the Developing Countries Trading Scheme, and AGOA</li>
+</ul>
+<p>Rules are reviewed by hand; the review date is shown on the board. The standards checklists in each country profile list the specific paperwork and standards behind these flags, with the legal reference.</p>
+
+<h2>6. The iDINKRA analyst</h2>
+<p>The analyst is an AI language model. It receives the scored shortlist, the indicators, product trade data and the rules-engine results for the top 20 markets and is instructed to choose and explain the best six for the product, to use only the figures supplied, to flag where it relies on general knowledge, and never to give investment advice. If the analyst is unavailable, the board shows the data-only shortlist instead. Analyst text is guidance to be checked, not a determination.</p>
+
+<h2>7. Data freshness</h2>
+<table>
+<thead><tr><th>Data</th><th>Refresh</th></tr></thead>
+<tbody>
+<tr><td>World Bank indicators</td><td>Automatic, a few indicators every hour in rotation</td></tr>
+<tr><td>Product trade (UN Comtrade)</td><td>Live on request, cached up to 14 days</td></tr>
+<tr><td>Exchange rates</td><td>Hourly; history kept for volatility and 12-month change</td></tr>
+<tr><td>Commodity prices</td><td>Daily (monthly IMF series)</td></tr>
+<tr><td>Rules and standards</td><td>Manual review; date shown on the board</td></tr>
+</tbody></table>
+
+<h2>8. Limitations</h2>
+<ul>
+<li>Official statistics lag by one to three years, and trade data are reported by importing countries with gaps and revisions.</li>
+<li>Scores rank relative attractiveness; they do not forecast sales or prices.</li>
+<li>Informal and cross-border trade, which matters a great deal within West Africa, is largely missing from official data.</li>
+<li>Rules change. The rules engine and checklists are indicative and must be confirmed with official sources and buyers.</li>
+</ul>
+
+<h2>Change log</h2>
+<ul>
+<li><b>12 Dec 2026, v1.1:</b> standards checklists, buyer leads and this methodology page published; analyst fallback added.</li>
+<li><b>17 Nov 2026, v1.0:</b> launch with opportunity, regulatory ease and financial stability indices.</li>
+</ul>
+
+</main>
+</div>
+<script src="site.js"></script>
+
+</body>
+</html>

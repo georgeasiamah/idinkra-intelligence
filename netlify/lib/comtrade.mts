@@ -86,6 +86,7 @@ export function candidateYears() {
   return [y - 1, y - 2, y - 3];
 }
 
-export async function logUsage(kind: string, f: { product?: string; hs?: string; origin?: string; target?: string }) {
-  try { const db = getDatabase(); await db.sql`INSERT INTO usage_log (kind, product, hs, origin, target) VALUES (${kind}, ${f.product ?? null}, ${f.hs ?? null}, ${f.origin ?? null}, ${f.target ?? null})`; } catch { /* non-critical */ }
+export async function logUsage(kind: string, f: { product?: string; hs?: string; origin?: string; target?: string; org?: number | null; member?: number | null; detail?: string }) {
+  try { const db = getDatabase(); await db.sql`INSERT INTO usage_log (kind, product, hs, origin, target, org_id, member_id, detail) VALUES (${kind}, ${f.product ?? null}, ${f.hs ?? null}, ${f.origin ?? null}, ${f.target ?? null}, ${f.org ?? null}, ${f.member ?? null}, ${f.detail ?? null})`; } catch { /* non-critical */ }
 }
+

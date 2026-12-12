@@ -28,6 +28,22 @@ AI-powered economic, trade, market, sustainability and regulatory analytics on a
 
 - `COMTRADE_KEY` (recommended): a free UN Comtrade subscription key from https://comtradedeveloper.un.org. Without it the board uses the public preview API, which is limited to 500 rows per call and is rate-limited.
 - `AI_MODEL` (optional): overrides the default `claude-sonnet-5-5`.
+- `AI_FALLBACK_MODEL` (optional): model tried if the main one fails before replying (default `claude-haiku-5-5`).
+- `SESSION_SECRET` (required for partner accounts): a random string of at least 24 characters used to sign sign-in cookies. Without it, partner sign-in is hidden.
+- `ADMIN_TOKEN` (required for /admin.html): a long password (24+ characters) for creating partner organisations, access codes and API keys.
+
+## Partner accounts, co-branding and API
+
+- Create an organisation at `/admin.html` with the admin token. You get an access code (members sign in with it from the board) and an API key, shown once.
+- Co-branded link: `https://intel.idinkra.com/?p=<slug>` shows the partner's title, colour and (with written permission) logo, "powered by iDINKRA Intelligence". Signed-in members always see their organisation's branding.
+- Usage report for each organisation: `/account.html` (print to PDF for funders and boards).
+- Data API: `/api/v1/*` with the `x-api-key` header; see `/api.html`.
+- Deep links: `/?hs=180500&product=cocoa%20powder&origin=GHA` opens the board with a product loaded.
+- Usage records older than 24 months are deleted daily (`purge` scheduled function), as stated in the privacy notice.
+
+## Content pages
+
+`methodology.html`, `sources.html`, `insights.html`, `products.html` (Ghana export product profiles), `api.html`, `terms.html`, `privacy.html`, `report.html` (printable market reports). Standards checklists, buyer leads and product profiles live in `public/knowledge.js` (review date at the top).
 
 ## Custom domain
 

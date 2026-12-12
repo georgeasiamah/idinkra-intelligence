@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data API · iDINKRA Intelligence</title>
+<meta name="description" content="The iDINKRA Intelligence data API for partner organisations.">
+<meta name="theme-color" content="#0D0F22">
+<link rel="icon" type="image/png" href="brand/favicon-32.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+
+</head>
+<body>
+<div class="wrap">
+<main id="main">
+
+<div class="eyebrow">For partners</div>
+<h1>Data API</h1>
+<p class="lead">Partner organisations can pull iDINKRA data into their own systems: client portals, credit assessments, dashboards and research. Access is by API key, issued with a partner agreement.</p>
+<h2>Authentication</h2>
+<p>Send your key in the <code>x-api-key</code> header on every request. Keys are tied to your organisation; usage appears in your organisation's usage report. Limit: 120 requests per minute.</p>
+<pre>curl -H "x-api-key: YOUR_KEY" "https://intel.idinkra.com/api/v1/product/importers?hs=180500"</pre>
+<h2>Endpoints</h2>
+<table>
+<thead><tr><th>Endpoint</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/v1/product/importers?hs=180500</code></td><td>Every country's imports of the product: value, year, growth since baseline and unit value (US$/kg)</td></tr>
+<tr><td><code>GET /api/v1/product/suppliers?hs=180500&amp;market=NLD</code></td><td>Who supplies a market with the product, with shares and unit values</td></tr>
+<tr><td><code>GET /api/v1/product/origin?hs=180500&amp;origin=GHA</code></td><td>Where a country exports the product</td></tr>
+<tr><td><code>GET /api/v1/indicators</code></td><td>Latest World Bank indicator values and years for every country</td></tr>
+<tr><td><code>GET /api/v1/finance</code></td><td>Exchange rates, 30-day and 12-month currency change, volatility and commodity prices</td></tr>
+<tr><td><code>GET /api/v1/status</code></td><td>Data freshness for each source</td></tr>
+</tbody></table>
+<p>HS codes take 2, 4 or 6 digits. Countries use ISO 3166 alpha-3 codes. All responses are JSON and include source and fetch dates.</p>
+<h2>Example response</h2>
+<pre>{
+  "hs": "180500",
+  "source": "UN Comtrade",
+  "fetched_at": "2026-12-12T09:14:03Z",
+  "base_year": 2019,
+  "rows": [
+    { "iso3": "NLD", "value": 512000000, "year": 2024, "cagr": 6.1, "uv": 4.2 }
+  ]
+}</pre>
+<p class="muted">Values in the example are illustrative.</p>
+<h2>Terms</h2>
+<p>API data are for use within your organisation and its services to clients as set out in your partner agreement. Underlying sources keep their own licences; see <a href="sources.html">Sources and licences</a>. To request a key, contact <a href="mailto:george.asiamah@outlook.com">george.asiamah@outlook.com</a>.</p>
+
+</main>
+</div>
+<script src="site.js"></script>
+
+</body>
+</html>

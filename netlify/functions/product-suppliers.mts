@@ -2,6 +2,7 @@
 // Who supplies one market with one product: value, share and unit value by supplier.
 import type { Config } from "@netlify/functions";
 import { ctFetch, storeRows, cached, json, candidateYears, HS_RE, ISO_RE, isoToCt, mode, logUsage } from "../lib/comtrade.mts";
+import { who, internal } from "../lib/auth.mts";
 
 export default async (req: Request) => {
   const u = new URL(req.url);
@@ -26,7 +27,7 @@ export default async (req: Request) => {
       }
       return { hs, market, year: null, total: null, suppliers: [], source: `UN Comtrade (${mode()})`, note: "This market has not reported recent imports of this product." };
     });
-    logUsage("suppliers", { hs, target: market });
+    if (!internal(req)) logUsage("suppliers", { hs, target: market, ...who(req) });
     return json({ ...r.payload, cached: r.cached, fetched_at: r.fetched_at });
   } catch (e) {
     return json({ error: String((e as Error).message ?? e) }, 502, 0);
