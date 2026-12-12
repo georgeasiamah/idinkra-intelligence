@@ -999,7 +999,16 @@ function compact(c){
   if(c.acc){ if(c.acc.access.length) o.preferential_access=c.acc.access.map(x=>x.t); if(c.acc.flags.length) o.barriers_flagged=c.acc.flags.map(x=>x.t+' ['+x.lvl+']'); }
   return o;
 }
-function parseJSON(t){ if(t&&typeof t==='object') return t; const s=String(t||''); const a=s.indexOf('{'), b=s.lastIndexOf('}'); return JSON.parse(s.slice(a,b+1)); }
+function parseJSON(t){ if(t&&typeof t==='object') return t; let s=String(t||''); const a=s.indexOf('{'); if(a<0) throw new Error('no data returned'); s=s.slice(a);
+  const b=s.lastIndexOf('}'); try{ return JSON.parse(s.slice(0,b+1)); }catch(e){}
+  /* reply was cut short: keep every complete item and close the brackets */
+  let st=[],inS=false,esc=false,cuts=[];
+  for(let i=0;i<s.length;i++){ const ch=s[i];
+    if(inS){ if(esc) esc=false; else if(ch==='\\') esc=true; else if(ch==='"') inS=false; continue; }
+    if(ch==='"') inS=true; else if(ch==='{') st.push('}'); else if(ch==='[') st.push(']');
+    else if(ch==='}'||ch===']'){ st.pop(); cuts.push([i+1,st.slice()]); if(!st.length) break; } }
+  for(let k=cuts.length-1;k>=0;k--){ const [p,rest]=cuts[k]; try{ const o=JSON.parse(s.slice(0,p)+rest.slice().reverse().join('')); o._partial=true; return o; }catch(e){} }
+  throw new Error('the reply was incomplete'); }
 async function ask(payload, statusEl){
   statusEl.textContent='iDINKRA analyst is working…';
   try{

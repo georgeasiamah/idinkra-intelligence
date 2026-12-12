@@ -27,7 +27,7 @@ ${clip(JSON.stringify(b.candidates ?? []), 24000)}
 Task: choose the 6 best target markets for THIS product. Weigh real product demand (product imports and growth) most heavily where available, then regulatory and non-tariff barriers, preferential access, currency risk and financial stability, price level (unit value vs. the exporter's likely positioning), logistics from the exporter, and competition. Only pick from the candidates.
 
 Reply with JSON exactly in this shape:
-{"headline":"one sharp sentence","summary":"2-3 sentences on where the best potential lies and why","markets":[{"iso3":"XXX","fit":0-100,"why":"1-2 sentences citing the product data","entry":"1 sentence on route to market","barriers":"1 sentence on key regulatory or non-tariff barriers and how to meet them","risks":"1 sentence on other risks"}],"watch":["2-4 regulatory, standards or sustainability points to prepare for"],"next_steps":["3 concrete actions"]}`;
+{"headline":"one sharp sentence","summary":"2-3 sentences on where the best potential lies and why","markets":[{"iso3":"XXX","fit":<integer 0-100>,"why":"1-2 sentences citing the product data","entry":"1 sentence on route to market","barriers":"1 sentence on key regulatory or non-tariff barriers and how to meet them","risks":"1 sentence on other risks"}],"watch":["2-4 regulatory, standards or sustainability points to prepare for"],"next_steps":["3 concrete actions"]}`;
 }
 
 function briefPrompt(b: any) {
@@ -49,7 +49,7 @@ export default async (req: Request) => {
   const anthropic = new Anthropic();
   const model = Netlify.env.get("AI_MODEL") || "claude-sonnet-5-5";
   try {
-    const stream = anthropic.messages.stream({ model, max_tokens: 2000, system: SYSTEM, messages: [{ role: "user", content: prompt }] });
+    const stream = anthropic.messages.stream({ model, max_tokens: body.mode === "brief" ? 2500 : 6000, system: SYSTEM, messages: [{ role: "user", content: prompt }] });
     const enc = new TextEncoder();
     const out = new ReadableStream({
       async start(controller) {
