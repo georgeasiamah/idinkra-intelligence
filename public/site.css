@@ -1,5 +1,6 @@
 :root{--bg:#0D0F22;--panel:#151833;--panel2:#1C2042;--line:#2B3060;--text:#F7F4EE;--muted:#AEADCB;--gold:#E2A23B;--gold2:#F0BE68;--purple:#6B4FD1;--purple2:#B79CFF;--good:#5FB8A0;--bad:#E07A5F}
 *{box-sizing:border-box}
+img{max-width:100%;height:auto}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
 a{color:var(--purple2)}
 button,input,select,textarea{font:inherit;color:inherit}

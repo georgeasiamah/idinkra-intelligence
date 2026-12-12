@@ -6,6 +6,12 @@
 <title>Methodology · iDINKRA Intelligence</title>
 <meta name="description" content="How iDINKRA Intelligence builds its opportunity, regulatory ease and financial stability scores.">
 <meta name="theme-color" content="#0D0F22">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Methodology · iDINKRA Intelligence">
+<meta property="og:description" content="How iDINKRA Intelligence builds its opportunity, regulatory ease and financial stability scores.">
+<meta property="og:image" content="https://intel.idinkra.com/assets/images/social/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://intel.idinkra.com/assets/images/social/og-image.jpg">
 <link rel="icon" type="image/png" href="brand/favicon-32.png">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +26,7 @@
 <div class="eyebrow">Methodology</div>
 <h1>How the scores work</h1>
 <p class="lead">Every score on the board is built from published data with a fixed, documented method. This page sets out what goes in, how it is weighted and what the scores cannot tell you.</p>
-<div class="note">Version 1.1 · last updated 12 December 2026. Changes to the method are recorded at the foot of this page.</div>
+<div class="note">Version 1.3 · last updated 12 December 2026. Changes to the method are recorded at the foot of this page.</div>
 
 <h2>1. Building blocks: percentile ranks</h2>
 <p>Each indicator is converted into a percentile rank between 0 and 1 across all countries that report it (ties share the average rank). This keeps very different measures, such as dollars of imports and days to clear customs, on one comparable scale and limits the influence of extreme values.</p>
@@ -32,22 +38,23 @@
 </ul>
 
 <h2>2. Market opportunity score (0–100)</h2>
-<p>A weighted average of percentile ranks, multiplied by 100. The client chooses the emphasis; the weights are:</p>
+<p>A weighted average of percentile ranks, multiplied by 100. The client chooses the emphasis. The coefficients below are relative weights: the score divides by the sum of the weights for which a country has data, so the coefficients need not add up to 100 and missing indicators do not drag a country down.</p>
 <table>
-<thead><tr><th>Component</th><th>Balanced</th><th>Large markets</th><th>Fast-growing</th><th>Easy entry</th></tr></thead>
+<thead><tr><th>Component (relative weight)</th><th>Balanced</th><th>Large markets</th><th>Fast-growing</th><th>Easy entry</th></tr></thead>
 <tbody>
-<tr><td>Import demand (total imports, or imports of the product when an HS code is chosen)</td><td>22%</td><td>42%</td><td>13%</td><td>10%</td></tr>
-<tr><td>GDP growth</td><td>13%</td><td>5%</td><td>37%</td><td>5%</td></tr>
-<tr><td>GDP per head</td><td>13%</td><td>23%</td><td>5%</td><td>5%</td></tr>
-<tr><td>Trade openness</td><td>8%</td><td>5%</td><td>8%</td><td>12%</td></tr>
-<tr><td>Average applied tariff (lower is better)</td><td>8%</td><td>5%</td><td>8%</td><td>18%</td></tr>
-<tr><td>Logistics Performance Index</td><td>8%</td><td>7%</td><td>4%</td><td>12%</td></tr>
-<tr><td>Price stability (inflation near 3%)</td><td>13%</td><td>5%</td><td>15%</td><td>8%</td></tr>
-<tr><td>Regulatory ease index (section 3)</td><td>15%</td><td>8%</td><td>10%</td><td>30%</td></tr>
-<tr><td>Financial stability index (section 4)</td><td>8%</td><td>5%</td><td>5%</td><td>10%</td></tr>
+<tr><td>Import demand (total imports, or imports of the product when an HS code is chosen)</td><td>0.22</td><td>0.42</td><td>0.13</td><td>0.10</td></tr>
+<tr><td>GDP growth</td><td>0.13</td><td>0.05</td><td>0.37</td><td>0.05</td></tr>
+<tr><td>GDP per head</td><td>0.13</td><td>0.23</td><td>0.05</td><td>0.05</td></tr>
+<tr><td>Trade openness</td><td>0.08</td><td>0.05</td><td>0.08</td><td>0.12</td></tr>
+<tr><td>Average applied tariff (lower is better)</td><td>0.08</td><td>0.05</td><td>0.08</td><td>0.18</td></tr>
+<tr><td>Logistics Performance Index</td><td>0.08</td><td>0.07</td><td>0.04</td><td>0.12</td></tr>
+<tr><td>Price stability (inflation near 3%)</td><td>0.13</td><td>0.05</td><td>0.15</td><td>0.08</td></tr>
+<tr><td>Regulatory ease index (section 3)</td><td>0.15</td><td>0.08</td><td>0.10</td><td>0.30</td></tr>
+<tr><td>Financial stability index (section 4)</td><td>0.08</td><td>0.05</td><td>0.05</td><td>0.10</td></tr>
 </tbody></table>
-<p><b>Product mode.</b> When an HS product code is chosen, imports of that product (UN Comtrade) replace total imports with five extra points of weight, and average annual growth in imports of the product since the baseline year is added at 12%. Markets that do not report imports of the product are given a low rank (0.3) rather than excluded, because missing data often means small or informal trade.</p>
-<p><b>Coverage rule.</b> A country is scored only if components carrying at least half of the total weight are available. The exporter's own country is not scored.</p>
+<p><b>Product mode.</b> When an HS product code is chosen, imports of that product (UN Comtrade) replace total imports with 0.05 extra weight, and average annual growth in imports of the product since the baseline year is added with a weight of 0.12. Markets that do not report imports of the product are given a low rank (0.3) rather than excluded, because missing data often means small or informal trade.</p>
+<p><b>Coverage rule.</b> A country is scored only if the weights of the indicators it reports add up to at least 0.50. The exporter's own country is not scored.</p>
+<figure style="margin:18px 0"><img src="assets/diagrams/opportunity-scoring.svg" alt="Diagram: indicator ranks, emphasis weights and coverage check combine into a base score, then access bonuses and barrier penalties give the final score" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--line)" width="1200" height="778" loading="lazy"></figure>
 <p><b>Access and barriers adjustment.</b> The rules engine (section 5) then adds points for preferential access and subtracts points for barriers flagged for the product, and the result is held between 0 and 100. Typical values: duty-free agreement access +8, AfCFTA +5, GSP-type preferences +3 to +4; strict animal-product listing −14, EU Deforestation Regulation −10, strict food safety rules −6, extra US tariffs −5, comprehensive sanctions −30. Every adjustment is shown in the country profile, so the client can see why a score moved.</p>
 
 <h2>3. Regulatory ease index (0–100)</h2>
@@ -81,6 +88,7 @@
 <li>Current extra tariffs</li>
 <li>Preferential access: ECOWAS, AfCFTA, EU Economic Partnership Agreements, Everything But Arms and GSP, UK trade agreements and the Developing Countries Trading Scheme, and AGOA</li>
 </ul>
+<figure style="margin:18px 0"><img src="assets/diagrams/regulatory-engine.svg" alt="Diagram: product, origin and destination feed the rules engine, which produces preferential access, product requirements and trade restrictions" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--line)" width="1200" height="840" loading="lazy"></figure>
 <p>Rules are reviewed by hand; the review date is shown on the board. The standards checklists in each country profile list the specific paperwork and standards behind these flags, with the legal reference.</p>
 
 <h2>5a. Carbon border adjustment (CBAM)</h2>
@@ -91,6 +99,7 @@
 <p>The analyst is an AI language model. It receives the scored shortlist, the indicators, product trade data and the rules-engine results for the top 20 markets and is instructed to choose and explain the best six for the product, to use only the figures supplied, to flag where it relies on general knowledge, and never to give investment advice. If the analyst is unavailable, the board shows the data-only shortlist instead. Analyst text is guidance to be checked, not a determination.</p>
 
 <h2>7. Data freshness</h2>
+<figure style="margin:18px 0"><img src="assets/diagrams/data-architecture.svg" alt="Diagram: World Bank, UN Comtrade, exchange rates and IMF data flow through Netlify functions and a database into the board, rules engine and analyst, then into reports, CSV and the API" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--line)" width="1200" height="850" loading="lazy"></figure>
 <table>
 <thead><tr><th>Data</th><th>Refresh</th></tr></thead>
 <tbody>
@@ -111,6 +120,7 @@
 
 <h2>Change log</h2>
 <ul>
+<li><b>12 Dec 2026, v1.3:</b> weights described as relative weights normalised by available data; coverage rule stated as an absolute 0.50 threshold; diagrams added.</li>
 <li><b>12 Dec 2026, v1.2:</b> CBAM flags, cost estimator and checklist added for EU and UK markets.</li>
 <li><b>12 Dec 2026, v1.1:</b> standards checklists, buyer leads and this methodology page published; analyst fallback added.</li>
 <li><b>17 Nov 2026, v1.0:</b> launch with opportunity, regulatory ease and financial stability indices.</li>

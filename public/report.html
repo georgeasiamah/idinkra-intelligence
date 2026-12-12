@@ -62,14 +62,14 @@ a{color:var(--purple)}
 </style>
 </head>
 <body>
-<div class="bar"><span>Use “Save as PDF” in the print dialog to download.</span><div style="display:flex;gap:8px"><a class="btn ghost" href="index.html">Back to board</a><button class="btn" type="button" onclick="window.print()">Download PDF</button></div></div>
+<div class="bar"><span>Use “Save as PDF” in the print dialog to download.</span><div style="display:flex;gap:8px"><a class="btn ghost" href="board.html">Back to board</a><button class="btn" type="button" onclick="window.print()">Download PDF</button></div></div>
 <div id="root"></div>
 <script>
 (function(){
 const root=document.getElementById('root');
 const mk=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e;};
 let R=null; try{ R=JSON.parse(localStorage.getItem('idk_report')||'null'); }catch(e){}
-if(!R||!R.markets){ const d=mk('div','empty'); d.append(mk('h1',null,'No report to show'), mk('p',null,'Open a country profile or run the Advisor on the board, then choose “Download report”.')); const a=mk('a',null,'Go to the board'); a.href='index.html'; d.appendChild(a); root.appendChild(d); document.querySelector('.bar').style.display='none'; return; }
+if(!R||!R.markets){ const d=mk('div','empty'); d.append(mk('h1',null,'No report to show'), mk('p',null,'Open a country profile or run the Advisor on the board, then choose “Download report”.')); const a=mk('a',null,'Go to the board'); a.href='board.html'; d.appendChild(a); root.appendChild(d); document.querySelector('.bar').style.display='none'; return; }
 const usd=v=>v==null?'—':v>=1e12?'$'+(v/1e12).toFixed(2)+'tn':v>=1e9?'$'+(v/1e9).toFixed(1)+'bn':v>=1e6?'$'+(v/1e6).toFixed(1)+'m':v>=1e3?'$'+(v/1e3).toFixed(0)+'k':'$'+Math.round(v);
 const sc=v=>v==null?'—':String(Math.round(v));
 const date=new Date(R.generated||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});

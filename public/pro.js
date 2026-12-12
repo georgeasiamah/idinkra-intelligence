@@ -20,7 +20,8 @@ const css = `
 .acct .who b{color:var(--text);display:block;font-weight:600}
 .pby{font-size:11px;color:var(--muted);letter-spacing:.04em;margin-top:2px}
 .plogo{height:40px;width:auto;max-width:160px;object-fit:contain;border-radius:6px;background:#fff;padding:3px}
-.topnav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:8px 0 0}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 0}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
 .topnav a{color:var(--muted);text-decoration:none}.topnav a:hover{color:var(--text)}
 .modal-bg{position:fixed;inset:0;background:rgba(5,6,18,.72);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 30px 60px -20px #000}
@@ -58,10 +59,10 @@ const st = document.createElement('style'); st.textContent = css; document.head.
 /* ---------- header: navigation and account ---------- */
 function buildHeader(){
   const top = document.querySelector('header.top'); if(!top) return;
-  const acct = mk('div','acct'); acct.id='acct'; top.appendChild(acct);
+  const row = mk('div','toprow'); const acct = mk('div','acct'); acct.id='acct';
   const nav = mk('nav','topnav'); nav.setAttribute('aria-label','Site');
-  [['products.html','Ghana products'],['insights.html','Insights'],['methodology.html','Methodology'],['sources.html','Sources'],['api.html','API']].forEach(([h,t])=>{ const a=mk('a',null,t); a.href=h; nav.appendChild(a); });
-  top.after(nav);
+  [['index.html','Home'],['products.html','Export products'],['insights.html','Insights'],['index.html#partners','Partners'],['methodology.html','Methodology'],['api.html','API']].forEach(([h,t])=>{ const a=mk('a',null,t); a.href=h; nav.appendChild(a); });
+  row.append(nav, acct); top.after(row);
 }
 function renderAcct(){
   const box=$('acct'); if(!box) return; box.textContent='';
@@ -325,17 +326,33 @@ function footerLinks(){
 }
 
 /* ---------- deep links: ?hs=180500&product=cocoa%20powder&origin=GHA ---------- */
+function quickForm(){
+  const f=$('qForm'), qp=$('qProduct'), qo=$('qOrigin'), o=$('origin'); if(!f||!o) return;
+  qo.innerHTML=o.innerHTML; qo.value=o.value;
+  o.addEventListener('change',()=>{ qo.value=o.value; });
+  f.onsubmit=e=>{ e.preventDefault(); const v=qp.value.trim(); if(!v){ qp.focus(); return; }
+    $('product').value=v.slice(0,120); o.value=qo.value; o.dispatchEvent(new Event('change'));
+    const adv=$('advisor'); if(adv) adv.scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(()=>{ const b=$('advBtn'); if(b) b.click(); }, 350); };
+}
 async function deepLink(){
-  const h=qs.get('hs'), p=qs.get('product'), o=qs.get('origin');
-  if(!h&&!p&&!o) return;
+  const h=qs.get('hs'), p=qs.get('product'), o=qs.get('origin'), tab=qs.get('tab'), reg=qs.get('region'), run=qs.get('run')==='1';
   if(!X.ready) await new Promise(r=>document.addEventListener('idk:ready',r,{once:true}));
+  quickForm();
+  if(tab){ const i=['opp','prod','eco','trade','market','sus','fin','regl'].indexOf(tab); const btn=document.querySelectorAll('#tabs button')[i]; if(btn) btn.click(); }
+  if(reg&&$('regionF')){ const rf=$('regionF'); if([...rf.options].some(x=>x.value===reg)){ rf.value=reg; rf.dispatchEvent(new Event('change')); } const tr=$('targetReg'); if(tr&&[...tr.options].some(x=>x.value===reg)) tr.value=reg; }
+  if(location.hash==='#signin'&&STATE.me&&STATE.me.enabled&&!STATE.me.member) openJoin();
+  if(!h&&!p&&!o){ if(tab){ const t=$('tabs'); if(t) t.scrollIntoView({behavior:'smooth'}); } return; }
   if(o&&/^[A-Z]{3}$/.test(o)&&S.byIso[o]&&$('origin')){ $('origin').value=o; }
   if(p&&$('product')) $('product').value=p.slice(0,120);
   if(h&&/^\d{4,6}$/.test(h)&&typeof loadHS==='function'&&typeof hsSearch==='function'&&typeof pickHS==='function'){
     await loadHS(); const hit=hsSearch(h).find(x=>x[0]===h)||hsSearch(h)[0];
     if(hit) await pickHS(hit);
   } else { computeOpp(); renderAll(); }
+  if(o&&$('qOrigin')) $('qOrigin').value=$('origin').value;
+  if(p&&$('qProduct')) $('qProduct').value=p.slice(0,120);
   const adv=$('advisor'); if(adv) adv.scrollIntoView({behavior:'smooth',block:'start'});
+  if(run&&(p||h)) setTimeout(()=>{ const b=$('advBtn'); if(b) b.click(); }, 500);
 }
 
 /* ---------- boot ---------- */

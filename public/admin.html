@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin · iDINKRA Intelligence</title>
 <meta name="description" content="Partner administration.">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0D0F22">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Admin · iDINKRA Intelligence">
+<meta property="og:description" content="Partner administration.">
+<meta property="og:image" content="https://intel.idinkra.com/assets/images/social/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://intel.idinkra.com/assets/images/social/og-image.jpg">
 <link rel="icon" type="image/png" href="brand/favicon-32.png">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +54,7 @@ async function load(){
   const r=await fetch('/api/admin/orgs',{headers:H(),cache:'no-store'}); const j=await r.json().catch(()=>({}));
   const box=$('orgs'); box.textContent=''; if(!r.ok){ box.appendChild(mk('p','note',j.error||'Failed')); return; }
   const t=mk('table'); t.innerHTML='<thead><tr><th>Organisation</th><th>Plan</th><th>Members</th><th>Events (30d)</th><th>Status</th><th></th></tr></thead>'; const tb=mk('tbody');
-  j.orgs.forEach(o=>{ const tr=mk('tr'); const a=mk('a',null,o.name); a.href='index.html?p='+o.slug; a.target='_blank';
+  j.orgs.forEach(o=>{ const tr=mk('tr'); const a=mk('a',null,o.name); a.href='board.html?p='+o.slug; a.target='_blank';
     const nm=mk('td'); nm.append(a, mk('div','hint',o.slug));
     const act=mk('td'); [['New code','rotate-code'],['New API key','rotate-key'],[o.active?'Deactivate':'Activate',o.active?'deactivate':'activate']].forEach(([l,a2])=>{ const b=mk('button','btn ghost',l); b.type='button'; b.style.margin='2px'; b.style.minHeight='34px'; b.style.padding='4px 10px'; b.onclick=async()=>{ if(!confirm(l+' for '+o.name+'?')) return; try{ const j2=await post({slug:o.slug,action:a2}); show(j2); load(); }catch(e){ alert(e.message); } }; act.appendChild(b); });
     tr.append(nm, mk('td',null,o.plan), mk('td',null,o.members), mk('td',null,o.events_30d), mk('td',null,o.active?'Active':'Inactive'), act); tb.appendChild(tr); });

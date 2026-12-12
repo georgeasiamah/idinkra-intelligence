@@ -55,3 +55,9 @@ Netlify → idinkra-intelligence → Domain management → Add a domain → `tra
 ## Regulatory note
 
 The Finance tab provides market information only. iDINKRA Intelligence does not offer trading, brokerage or investment advice, or hold client money. Doing any of these would need FCA authorisation in the UK and an SEC Ghana licence in Ghana.
+
+## Site structure (v2)
+
+- `/` (`index.html`): landing page with product discovery form, audience pathways, headline figures, intelligence areas, board preview, export products, insights, partnerships and research credibility. Old board links with `?hs=`, `?product=`, `?p=` and so on are forwarded to the board.
+- `/board` (`board.html`): the full Intelligence Board. Deep-link parameters: `product`, `hs`, `origin`, `region`, `tab` (opp, prod, eco, trade, market, sus, fin, regl), `run=1` (runs the advisor), `p` (partner co-branding), `#signin` (opens partner sign-in).
+- `public/assets/`: visual asset pack (photos, product images, insight covers, founder portrait, icons, methodology diagrams, Open Graph image). Photographs other than the founder portrait are AI-generated illustrative images; the site footer says so. `assets/images/homepage/board-preview.webp` is a real screenshot of the board.

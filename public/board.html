@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligence Board · iDINKRA Intelligence</title>
+<meta name="description" content="Score every market for your product: demand, suppliers, rules, carbon border costs, currencies and risk on one interactive board.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="iDINKRA Intelligence Board">
+<meta property="og:description" content="Score every market for your product: demand, suppliers, rules, currencies and risk.">
+<meta property="og:image" content="https://intel.idinkra.com/assets/images/social/og-image.jpg">
+<meta property="og:url" content="https://intel.idinkra.com/board">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://intel.idinkra.com/assets/images/social/og-image.jpg">
+<link rel="icon" type="image/png" href="brand/favicon-32.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<meta name="theme-color" content="#0D0F22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+<script src="rules.js"></script>
+<style>
+:root{
+  --bg:#0D0F22; --panel:#151833; --panel2:#1C2042; --line:#2B3060; --text:#F7F4EE; --muted:#AEADCB; --gold:#E2A23B; --gold2:#F0BE68;
+  --purple:#6B4FD1; --purple2:#B79CFF; --navy:#1B1F3B;
+  --good:#5FB8A0; --bad:#E07A5F; --blue:#6FA8DC;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--purple2)}
+.brandbar{display:flex;height:3px}.brandbar i:first-child{flex:5;background:var(--purple)}.brandbar i:last-child{flex:1;background:var(--gold)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
+header.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:6px 0 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .logo{height:46px;width:auto;display:block}
+.brand .bdiv{width:1px;height:34px;background:var(--line)}
+.brand h1{margin:0;font-family:'DM Serif Display',serif;font-weight:400;font-size:21px;line-height:1.1;color:var(--text)}
+.vintage{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block}
+.search{position:relative}
+.search input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:240px;min-height:44px}
+.search input:focus{outline:2px solid var(--purple2);outline-offset:1px}
+.sugg{position:absolute;top:100%;left:0;right:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-top:4px;z-index:30;max-height:280px;overflow:auto;display:none}
+.sugg button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 12px;cursor:pointer;min-height:40px}
+.sugg button:hover,.sugg button:focus{background:#2a2f5a}
+nav.tabs{display:flex;gap:6px;margin:16px 0 12px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;white-space:nowrap;min-height:44px;font-weight:500;color:var(--muted)}
+nav.tabs button[aria-selected="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;align-items:start}
+#profile{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media (max-width:1100px){#profile{position:static;max-height:none}}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+#advisor .advgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px}
+@media (max-width:900px){#advisor .advgrid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h2{margin:0 0 4px;font-size:15px;font-weight:600}
+.card .hint{font-size:12px;color:var(--muted);margin:0}
+.metrics{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.metrics button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;min-height:38px;color:var(--muted)}
+.metrics button[aria-pressed="true"]{border-color:var(--purple2);color:var(--text);background:#2a2560}
+.mapbox{position:relative;border-radius:10px;overflow:hidden;background:#0A0C1C;border:1px solid var(--line)}
+#map{display:block;width:100%;touch-action:none}
+#map path.c{stroke:#0A0C1C;stroke-width:.4;cursor:pointer;transition:opacity .15s}
+#map path.c:hover{stroke:var(--text);stroke-width:1}
+#map path.sel{stroke:var(--gold)!important;stroke-width:1.8!important}
+#map path.nodata{fill:#232744}
+#map .sphere{fill:#0A0C1C}
+#map .grat{fill:none;stroke:#171a36;stroke-width:.5}
+.mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(21,24,51,.92);cursor:pointer;font-size:18px}
+.legend{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend .bar{display:flex;height:10px;border-radius:3px;overflow:hidden;width:220px}
+.legend .bar i{flex:1}
+.tip{position:absolute;pointer-events:none;background:#1E2246;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;display:none;z-index:20;min-width:170px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.tip b{display:block;margin-bottom:2px}
+.prof h3{color:var(--text);margin:0;font-family:'DM Serif Display',serif;font-weight:400;font-size:30px;line-height:1.05}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pm{background:var(--panel2);border-radius:10px;padding:10px}
+.pm .l{font-size:11px;color:var(--muted)}
+.pm .v{font-size:17px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.pm .r{font-size:11px;color:var(--muted);margin-top:2px}
+.sect{font-size:11px;letter-spacing:.14em;color:var(--purple2);margin:14px 0 6px;font-weight:600;text-transform:uppercase}
+.spark{width:100%;height:56px;display:block}
+.btn{background:var(--purple);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:not(.ghost):hover{background:#7a60dc}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid #22264a;font-variant-numeric:tabular-nums}
+td.num,th.num{text-align:right}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#1f2349}
+.barcell{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.barcell i{display:block;height:6px;border-radius:3px;background:var(--purple2)}
+label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.in:focus{outline:2px solid var(--purple2);outline-offset:1px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;min-height:38px;color:var(--muted)}
+.presets button[aria-pressed="true"]{border-color:var(--purple2);color:var(--text);background:#2a2560}
+.ai{margin-top:14px}
+.ai .head{font-family:'DM Serif Display',serif;font-size:22px;margin:0 0 6px}
+.ai p{color:#DDD8CC;line-height:1.55;font-size:14px;margin:6px 0}
+.mk{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--panel2)}
+.mk:first-of-type{border-color:#3d3584}
+.mk .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mk .t b{font-size:15px}
+.fit{font-size:12px;font-weight:700;background:#2a2560;color:var(--purple2);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.mk dl{margin:8px 0 0;display:grid;grid-template-columns:70px 1fr;gap:4px 10px;font-size:13px}
+.mk dt{color:var(--muted)}
+.mk dd{margin:0;color:#DDD8CC;line-height:1.45}
+ul.clean{margin:6px 0;padding-left:18px;color:#DDD8CC;font-size:14px;line-height:1.5}
+.status{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}
+.stream{white-space:pre-wrap;font-size:13px;color:var(--muted);max-height:120px;overflow:auto}
+footer{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:14px}
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:#22252a;color:var(--muted);margin-left:6px}
+.flag{border-radius:10px;padding:9px 11px;margin-top:6px;font-size:13px;line-height:1.45;background:var(--panel2);border-left:0;border:1px solid var(--line)}
+.flag b{display:block;font-size:13px;margin-bottom:2px}
+.flag .lv{font-size:10px;font-weight:700;letter-spacing:.08em;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.lv.high{background:#4a2219;color:#F2A58E}.lv.med{background:#40341a;color:#F2C766}.lv.info{background:#22303a;color:#9CC3E6}.lv.ok{background:#1d3a32;color:#8ED6C1}
+.flag p{margin:0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chips span{font-size:11px;border-radius:6px;padding:2px 7px}
+.hschip{display:inline-flex;align-items:center;gap:8px;background:#2a2560;border:1px solid var(--purple2);color:var(--text);border-radius:10px;padding:6px 10px;font-size:13px;margin-top:8px}
+.hschip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;min-width:28px;min-height:28px}
+.sbar{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.sbar .bg{background:#262a52;border-radius:4px;height:8px;overflow:hidden}
+.sbar .bg i{display:block;height:8px;background:var(--purple2)}
+.sbar.me .bg i{background:var(--good)}
+.sbar.me{color:var(--good);font-weight:600}
+.live{font-size:11px;color:var(--good);border:1px solid #2c5a4d;border-radius:999px;padding:2px 8px}
+.comgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.com{background:var(--panel2);border:1px solid transparent;border-radius:10px;padding:10px}
+.com.hl{border-color:var(--gold)}
+.com .l{font-size:11px;color:var(--muted)}
+.com .v{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.com .c{font-size:11px}
+.up{color:#7FD6B9}.dn{color:#F2A58E}
+.conv{display:grid;grid-template-columns:1.2fr 1fr auto 1fr;gap:8px}
+@media (max-width:700px){.conv{grid-template-columns:1fr 1fr}.conv span{display:none}}
+body{background:radial-gradient(1200px 600px at 15% -10%, rgba(107,79,209,.22), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(226,162,59,.07), transparent 60%), var(--bg);background-attachment:fixed}
+.card,.kpi{background:linear-gradient(165deg, rgba(255,255,255,.045) 0%, rgba(255,255,255,0) 38%), var(--panel);box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 18px 40px -18px rgba(0,0,0,.75), 0 3px 8px rgba(0,0,0,.35)}
+.kpi,.com,.mk,.pm{transform-style:preserve-3d;transition:transform .25s ease, box-shadow .25s ease;will-change:transform}
+.kpi:hover,.com:hover,.mk:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 26px 50px -18px rgba(0,0,0,.85), 0 0 0 1px rgba(183,156,255,.25)}
+.pm,.com,.mk{background:linear-gradient(160deg, rgba(255,255,255,.04), rgba(255,255,255,0) 45%), var(--panel2);box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 8px 18px -10px rgba(0,0,0,.7)}
+.kpi .v{text-shadow:0 2px 12px rgba(107,79,209,.35)}
+nav.tabs button{box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 4px 10px -4px rgba(0,0,0,.6);transition:transform .15s ease, box-shadow .15s ease}
+nav.tabs button:hover{transform:translateY(-1px)}
+nav.tabs button[aria-selected="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 8px 20px -6px rgba(107,79,209,.8)}
+.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 8px 18px -8px rgba(107,79,209,.9);transition:transform .15s ease}
+.btn:active{transform:translateY(1px)}
+.mapbox{background:radial-gradient(circle at 50% 45%, #1a1e48 0%, #0A0C1C 70%)!important;box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
+#globe{width:100%;cursor:grab}
+#globe:active{cursor:grabbing}
+.mapbox.globe-on #map{display:none}
+.mapbox:not(.globe-on) #globe{display:none}
+.viewtog{position:absolute;left:10px;top:10px;display:flex;background:rgba(21,24,51,.85);border:1px solid var(--line);border-radius:10px;overflow:hidden;z-index:5}
+.viewtog button{background:none;border:0;color:var(--muted);padding:8px 12px;min-height:38px;cursor:pointer;font-size:13px}
+.viewtog button[aria-pressed="true"]{background:var(--purple);color:#fff}
+.gtip{background:#1E2246;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:13px Inter,sans-serif;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.gtip b{display:block;margin-bottom:2px}.gtip span{color:var(--muted);font-size:12px}
+@media (prefers-reduced-motion: reduce){.kpi,.com,.mk,.pm,nav.tabs button,.btn{transition:none}}
+:root{--glass:rgba(24,27,62,.58);--glass2:rgba(30,34,72,.62);--edge:rgba(183,156,255,.16)}
+#stars{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+body{background:radial-gradient(1100px 620px at 10% -10%, rgba(107,79,209,.28), transparent 60%), radial-gradient(900px 520px at 100% 10%, rgba(226,162,59,.08), transparent 60%), #090b1c!important}
+.card,.kpi{background:linear-gradient(165deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 40%), var(--glass)!important;border:1px solid var(--edge)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.pm,.com,.mk{background:linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,0) 45%), var(--glass2)!important;border:1px solid rgba(183,156,255,.10)!important}
+header.top{border-bottom:1px solid var(--edge)!important}
+.card h2{font-family:'DM Serif Display',serif;font-weight:400;font-size:21px;letter-spacing:.01em}
+nav.tabs{padding:6px;background:rgba(20,23,54,.55);border:1px solid var(--edge);border-radius:999px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);width:max-content;max-width:100%}
+nav.tabs button{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#7c62df,#5a3fc2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 10px 24px -8px rgba(107,79,209,.9)!important}
+/* hero */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;margin:22px 0 10px;padding:34px 36px;border-radius:24px;background:linear-gradient(135deg, rgba(107,79,209,.22), rgba(13,15,34,.2) 55%, rgba(226,162,59,.10));border:1px solid var(--edge);overflow:hidden;perspective:1200px}
+.hero::after{content:'';position:absolute;inset:0;background:radial-gradient(600px 240px at 80% 50%, rgba(183,156,255,.14), transparent 70%);pointer-events:none}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--purple2);font-weight:600}
+.hero h2{font-family:'DM Serif Display',serif;font-weight:400;font-size:46px;line-height:1.06;margin:12px 0 12px;letter-spacing:-.005em;background:linear-gradient(180deg,#fff 30%,#d9cffb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#cfcbe6;font-size:16px;line-height:1.55;margin:0 0 20px;max-width:540px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero-cta a{text-decoration:none;display:inline-flex;align-items:center}
+.chips3d{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;transform-style:preserve-3d}
+.chip3d{display:flex;flex-direction:column;padding:12px 16px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge);box-shadow:0 16px 34px -16px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.08);transform:translateZ(30px);animation:floaty 6s ease-in-out infinite}
+.chip3d:nth-child(2){animation-delay:-2s}.chip3d:nth-child(3){animation-delay:-4s}
+.chip3d .n{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.chip3d .l{font-size:11.5px;color:var(--muted)}
+@keyframes floaty{0%,100%{transform:translateZ(30px) translateY(0)}50%{transform:translateZ(30px) translateY(-6px)}}
+.gyro-wrap{position:relative;height:300px;display:grid;place-items:center;perspective:900px}
+.gyro{position:relative;width:230px;height:230px;transform-style:preserve-3d;animation:sway 9s ease-in-out infinite}
+.gyro .ring{position:absolute;width:56%;height:56%;border-radius:50%;border:15px solid #F7F4EE;box-shadow:0 0 26px rgba(183,156,255,.45), inset 0 0 14px rgba(107,79,209,.35)}
+.gyro .r1{left:6%;top:6%;transform:translateZ(10px)}
+.gyro .r2{right:6%;top:6%;transform:translateZ(-6px)}
+.gyro .r3{left:6%;bottom:6%;transform:translateZ(-10px)}
+.gyro .r4{right:6%;bottom:6%;transform:translateZ(6px)}
+.gyro .core{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;background:linear-gradient(135deg,#F5CD80,#C98A22);transform:translateZ(28px) rotateZ(45deg);box-shadow:0 0 44px rgba(226,162,59,.8);border-radius:5px;animation:pulse 4.5s ease-in-out infinite}
+.gyro-glow{position:absolute;width:300px;height:60px;bottom:4px;left:50%;transform:translateX(-50%);background:radial-gradient(closest-side, rgba(107,79,209,.6), transparent);filter:blur(8px)}
+@keyframes sway{0%,100%{transform:rotateX(14deg) rotateY(-28deg)}50%{transform:rotateX(6deg) rotateY(28deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px rgba(226,162,59,.6)}50%{box-shadow:0 0 60px rgba(226,162,59,.95)}}
+/* reveal */
+.rv{opacity:0;transform:perspective(1200px) rotateX(10deg) translateY(28px);transition:opacity .8s ease, transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* skyline */
+.skyline-wrap{height:250px;margin:10px 0 8px;perspective:1100px;perspective-origin:50% 0%;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 100%, rgba(107,79,209,.25), transparent 70%)}
+.skyline{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,3.2vw,30px);height:100%;padding:0 20px 52px;transform-style:preserve-3d;transform:rotateX(-6deg) rotateY(-14deg)}
+.cube{position:relative;width:30px;transform-style:preserve-3d;cursor:pointer;transition:transform .3s ease}
+.cube:hover{transform:translateY(-6px)}
+.cube i{position:absolute;display:block}
+.cube .fr{inset:0;transform:translateZ(15px);background:linear-gradient(180deg,#9a82f0,#4a3aa8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.cube .rt{top:0;bottom:0;left:0;width:30px;transform:rotateY(90deg) translateZ(15px);background:linear-gradient(180deg,#5d48c6,#2a2270)}
+.cube .tp{left:0;top:0;width:30px;height:30px;transform:translateY(-15px) rotateX(90deg);background:#D3C2FF}
+.cube.sel .fr{background:linear-gradient(180deg,#F5CD80,#B47B18)}.cube.sel .rt{background:linear-gradient(180deg,#c4891f,#6b4a0d)}.cube.sel .tp{background:#FFE2A6}
+.cube .rk{position:absolute;top:6px;left:0;width:30px;text-align:center;font:700 11px Inter,sans-serif;color:#fff;transform:translateZ(16px);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.cube .lbl{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%) translateZ(16px);font:600 11px Inter,sans-serif;color:#cfcbe6;white-space:nowrap}
+.cube::after{content:'';position:absolute;left:-6px;right:-6px;bottom:-8px;height:12px;background:radial-gradient(closest-side, rgba(0,0,0,.55), transparent);transform:translateZ(-10px)}
+@media (max-width:900px){.hero{grid-template-columns:1fr;padding:24px 20px}.hero h2{font-size:32px}.gyro-wrap{height:200px;order:-1}.gyro{width:160px;height:160px}.gyro .ring{border-width:11px}}
+@media (prefers-reduced-motion: reduce){.gyro,.gyro .core,.chip3d{animation:none}.cube{transition:none}.rv{opacity:1;transform:none;transition:none}}
+.gcap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;background:rgba(21,24,51,.82);border:1px solid var(--edge);color:var(--text);border-radius:999px;padding:9px 16px;font-size:13px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 26px -10px rgba(0,0,0,.8);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;animation:capin .6s ease}
+.gcap b{color:var(--gold2);font-weight:600}
+.gcap span{color:var(--muted)}
+@keyframes capin{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+@media (max-width:700px){
+  .wrap{padding:12px 12px 32px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi .v{font-size:19px}
+  .search input{width:100%}
+  .search{width:100%}
+  .brand h1{font-size:16px}
+  .brand .logo{height:36px}
+  .frow{grid-template-columns:1fr}
+  .legend .bar{width:160px}
+  .hide-sm{display:none}
+}
+/* v2 layout: compact board hero, tab icons, no inner-scroll profile, no blank reveal */
+html,body{overflow-x:hidden}
+.bhero{padding:22px 28px;margin:14px 0 8px;grid-template-columns:minmax(0,1fr) 180px}
+.bhero h2{font-size:32px;margin:6px 0 14px}
+.bhero .gyro-wrap{height:150px}
+.bhero .gyro{width:120px;height:120px}
+.bhero .gyro .ring{border-width:8px}
+.bhero .gyro .core{width:26px;height:26px;margin:-13px 0 0 -13px}
+.bhero .gyro-glow{width:160px;height:30px}
+.qform{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:8px;max-width:760px}
+.qform .in{min-height:46px}
+.qform .btn{min-height:46px;white-space:nowrap}
+.qhint{font-size:13px!important;color:var(--muted)!important;margin:10px 0 0!important}
+.qhint a{color:var(--purple2)}
+nav.tabs button{display:inline-flex;align-items:center;gap:8px}
+nav.tabs button img{width:18px;height:18px;flex:none}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 55%,#5a3fc2),#3d2c8f)!important;box-shadow:inset 0 -2px 0 var(--tc),0 10px 24px -8px rgba(107,79,209,.8)!important;color:#fff}
+#profile{position:static!important;max-height:none!important;overflow:visible!important}
+.rv{opacity:1!important;transform:translateY(10px);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.rv.in{transform:none}
+@media (max-width:900px){.bhero{grid-template-columns:1fr;padding:18px 16px}.bhero .gyro-wrap{display:none}.bhero h2{font-size:24px}.qform{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="brandbar" aria-hidden="true"><i></i><i></i></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="brand/logo-reversed.png" alt="iDINKRA Intelligence" width="1166" height="320">
+      <span class="bdiv" aria-hidden="true"></span>
+      <h1>Global Trade &amp; Market Board</h1>
+    </div>
+    <div class="vintage" id="vintage"><span class="dot" aria-hidden="true"></span><span>Loading data…</span></div>
+    <div class="search">
+      <label class="sr" for="q">Search country</label>
+      <input id="q" type="search" placeholder="Search any country…" autocomplete="off">
+      <div class="sugg" id="sugg" role="listbox"></div>
+    </div>
+  </header>
+
+  <section class="hero bhero" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <div class="eyebrow">Intelligence Board</div>
+      <h2 id="heroTitle">See where the world will buy what you make.</h2>
+      <form class="qform" id="qForm" aria-label="Quick market search">
+        <label class="sr" for="qProduct">Your product</label>
+        <input class="in" id="qProduct" placeholder="Your product, e.g. cocoa powder" autocomplete="off">
+        <label class="sr" for="qOrigin">Exporting from</label>
+        <select class="in" id="qOrigin"></select>
+        <button class="btn" type="submit">Find best markets</button>
+      </form>
+      <p class="qhint">Or explore the globe, rankings and country profiles below. <a href="#advisor">Full advisor options</a></p>
+    </div>
+    <div class="gyro-wrap" aria-hidden="true">
+      <div class="gyro">
+        <i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><i class="ring r4"></i>
+        <i class="core"></i>
+      </div>
+      <div class="gyro-glow"></div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Analytics area" id="tabs"></nav>
+
+  <section class="kpis" id="kpis" aria-label="Global summary"></section>
+
+  <div class="grid">
+    <div class="col">
+    <section class="card">
+      <h2 id="mapTitle">World map</h2>
+      <p class="hint" id="mapHint">Drag to spin the globe, tap a country for its profile. Height and colour show the selected measure.</p>
+      <div class="metrics" id="metrics"></div>
+      <div class="mapbox" id="mapbox">
+        <div id="globe" role="img" aria-label="Interactive 3D globe: country colour and height show the selected measure"></div>
+        <svg id="map" role="img" aria-label="World choropleth map"></svg>
+        <button type="button" class="gcap" id="gcap" hidden></button>
+        <div class="viewtog" role="group" aria-label="Map view"><button type="button" id="vGlobe" aria-pressed="true">3D globe</button><button type="button" id="vFlat" aria-pressed="false">Flat map</button></div>
+        <div class="mapctl">
+          <button type="button" id="zin" aria-label="Zoom in">+</button>
+          <button type="button" id="zout" aria-label="Zoom out">−</button>
+          <button type="button" id="zreset" aria-label="Reset map view">⟲</button>
+        </div>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="card" id="rankCard">
+      <h2 id="rankTitle">Top markets</h2>
+      <p class="hint" id="rankHint"></p>
+      <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap">
+        <label class="sr" for="regionF">Region</label>
+        <select class="in" id="regionF" style="width:auto"></select>
+        <label class="sr" for="incomeF">Income group</label>
+        <select class="in" id="incomeF" style="width:auto"></select>
+      </div>
+      <div class="skyline-wrap"><div class="skyline" id="skyline" role="img" aria-label="Top ten markets as 3D columns"></div></div>
+      <div style="overflow-x:auto"><table id="rankTable"></table></div>
+    </section>
+
+    <section class="card" id="marketsCard">
+      <h2>Markets &amp; currencies</h2>
+      <p class="hint" id="comHint">Commodity prices and exchange rates. Information only, not investment advice.</p>
+      <div class="comgrid" id="comGrid"></div>
+      <div class="sect">Currency converter</div>
+      <div class="conv">
+        <label class="sr" for="cvAmt">Amount</label><input class="in" id="cvAmt" type="number" inputmode="decimal" value="10000" min="0">
+        <label class="sr" for="cvFrom">From currency</label><select class="in" id="cvFrom"></select>
+        <span aria-hidden="true" style="align-self:center;color:var(--muted)">→</span>
+        <label class="sr" for="cvTo">To currency</label><select class="in" id="cvTo"></select>
+      </div>
+      <p id="cvOut" style="font-size:20px;font-weight:600;margin:10px 0 2px;font-variant-numeric:tabular-nums"></p>
+      <p class="hint" id="cvNote"></p>
+      <p class="hint" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">iDINKRA Intelligence provides market information only. We do not offer trading, brokerage, investment advice or handle client funds. Rates are indicative mid-market rates and may differ from what banks and brokers quote.</p>
+    </section>
+
+    </div>
+    <aside class="card prof" id="profile" aria-live="polite"></aside>
+  </div>
+
+  <div style="margin-top:12px">
+    <section class="card" id="advisor">
+      <h2>iDINKRA Market &amp; Trade Potential Advisor</h2>
+      <p class="hint">Tell us what you sell and where from. We score every market on the data, then the iDINKRA analyst picks and explains the best targets.</p>
+      <div class="advgrid"><div>
+      <form id="advForm">
+        <label class="f" for="product">Product or service</label>
+        <input class="in" id="product" placeholder="e.g. shea butter, cashew kernels, fintech app, cocoa powder" required autocomplete="off">
+        <label class="f" for="hsq">Product code (HS) <span style="color:var(--muted)">— unlocks live UN Comtrade trade data</span></label>
+        <div class="search" style="width:100%">
+          <input class="in" id="hsq" placeholder="Search HS code or product, e.g. 1805 or cocoa powder" autocomplete="off">
+          <div class="sugg" id="hssugg" role="listbox"></div>
+        </div>
+        <div id="hschip" class="chips"></div>
+        <div class="frow">
+          <div>
+            <label class="f" for="origin">Exporting from</label>
+            <select class="in" id="origin"></select>
+          </div>
+          <div>
+            <label class="f" for="targetReg">Target region</label>
+            <select class="in" id="targetReg"></select>
+          </div>
+        </div>
+        <label class="f" for="notes">Anything else? (optional)</label>
+        <input class="in" id="notes" placeholder="e.g. organic certified, small volumes, B2B buyers">
+        <label class="f">Scoring emphasis</label>
+        <div class="presets" id="presets"></div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn" type="submit" id="advBtn">Find best markets</button>
+          <button class="btn ghost" type="button" id="showOpp">Show scores on map</button>
+        </div>
+      </form>
+      </div><div>
+      <div class="status" id="advStatus"></div>
+      <div class="ai" id="advOut"><p class="hint">Your recommended markets will appear here.</p></div>
+      </div></div>
+    </section>
+  </div>
+
+  <footer>
+    <div><b>Data:</b> World Bank World Development Indicators (via the Open Numbers mirror), latest available year per country: mostly 2024–2025; tariffs and logistics 2022. Indicators refresh automatically from the World Bank API; product trade data comes live from UN Comtrade (cached up to 14 days). Figures in current US$ unless stated.</div>
+    <div><b>Opportunity score (0–100):</b> percentile blend of import demand (imports of your product when an HS code is chosen, plus its growth), GDP growth, income per head, trade openness, tariff level, logistics performance and price stability, weighted by the emphasis you choose. <b>Regulatory layer:</b> regulatory ease index blends World Bank B-READY International Trade scores (2024–25), LPI customs efficiency (2022), import clearance time (Enterprise Surveys) and tariffs. Product rules screen sanctions, EUDR, SPS, animal-product listing, halal, cosmetics, data protection, financial licensing, conflict minerals, product registration, current US tariffs, and preferential access (ECOWAS, AfCFTA, EU EPA/EBA/GSP, UK agreements/DCTS, AGOA); rules reviewed 17 Nov 2026 and indicative only. iDINKRA analysis is AI-assisted, generated from these figures plus general knowledge, and should be checked before commercial decisions.</div>
+    <div style="margin-top:6px"><span style="display:inline-flex;align-items:center;gap:10px"><img src="brand/icon-512.png" alt="" width="22" height="22" style="border-radius:5px"> © 2026 iDINKRA Intelligence, a division of The iDINKRA Group · Information service only, not legal, financial or investment advice</span></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+const M = {
+  gdp:{k:'ny_gdp_mktp_cd',l:'GDP',u:'usd',d:'Gross domestic product, current US$'},
+  growth:{k:'ny_gdp_mktp_kd_zg',l:'GDP growth',u:'pct',d:'Annual real GDP growth'},
+  gdppc:{k:'ny_gdp_pcap_cd',l:'GDP per head',u:'usd',d:'GDP per capita, current US$'},
+  infl:{k:'fp_cpi_totl_zg',l:'Inflation',u:'pct',d:'Consumer price inflation',low:true},
+  popg:{k:'sp_pop_grow',l:'Population growth',u:'pct',d:'Annual population growth'},
+  exp:{k:'ne_exp_gnfs_cd',l:'Exports',u:'usd',d:'Exports of goods & services, US$'},
+  imp:{k:'ne_imp_gnfs_cd',l:'Imports',u:'usd',d:'Imports of goods & services, US$ (import demand)'},
+  open:{k:'ne_trd_gnfs_zs',l:'Trade openness',u:'pct',d:'Trade as % of GDP'},
+  tariff:{k:'tm_tax_mrch_wm_ar_zs',l:'Avg tariff',u:'pct',d:'Applied tariff, weighted mean, all products',low:true},
+  lpi:{k:'lp_lpi_ovrl_xq',l:'Logistics (LPI)',u:'idx',d:'Logistics Performance Index, 1–5'},
+  fdi:{k:'bx_klt_dinv_wd_gd_zs',l:'FDI inflows',u:'pct',d:'Foreign direct investment, net inflows, % GDP'},
+  pop:{k:'sp_pop_totl',l:'Population',u:'num',d:'Total population'},
+  cons:{k:'ne_con_prvt_pc_kd',l:'Consumer spend / head',u:'usd',d:'Household consumption per capita, constant 2015 US$'},
+  urban:{k:'sp_urb_totl_in_zs',l:'Urban population',u:'pct',d:'Urban population, % of total'},
+  net:{k:'it_net_user_zs',l:'Internet users',u:'pct',d:'Individuals using the internet, % of population'},
+  renew:{k:'eg_fec_rnew_zs',l:'Renewable energy',u:'pct',d:'Renewables, % of final energy consumption'},
+  ghgpc:{k:'en_ghg_all_pc_ce_ar5',l:'GHG per head',u:'t',d:'Total GHG emissions per capita, t CO₂e',low:true},
+  ghg:{k:'en_ghg_all_mt_ce_ar5',l:'Total GHG',u:'mt',d:'Total GHG emissions, Mt CO₂e',low:true},
+  forest:{k:'ag_lnd_frst_zs',l:'Forest cover',u:'pct',d:'Forest area, % of land'},
+  rix:{k:'__rix',l:'Regulatory ease',u:'score',d:'iDINKRA regulatory ease index, 0–100 (trade rules, customs, border time, tariffs)'},
+  breIT:{k:'ic_bre_it_os',l:'B-READY trade score',u:'idx1',d:'World Bank B-READY International Trade score, 0–100 (2024–25, ~100 countries)'},
+  breReg:{k:'ic_bre_it_p1',l:'Trade regulation quality',u:'idx1',d:'B-READY International Trade: regulatory framework pillar, 0–100'},
+  cust:{k:'lp_lpi_cust_xq',l:'Customs efficiency',u:'idx',d:'LPI customs efficiency score, 1–5 (2022)'},
+  clear:{k:'ic_cus_durs_im',l:'Import clearance time',u:'days',d:'Average days to clear imports from customs (Enterprise Surveys)',low:true},
+  tprim:{k:'tm_tax_tcom_wm_ar_zs',l:'Tariff: primary goods',u:'pct',d:'Applied tariff on primary products, weighted mean (2022)',low:true},
+  tmanf:{k:'tm_tax_manf_wm_ar_zs',l:'Tariff: manufactured',u:'pct',d:'Applied tariff on manufactured products, weighted mean (2022)',low:true}
+};
+const TABS = [
+  {id:'opp',l:'Opportunity',m:['opp']},
+  {id:'prod',l:'Product',m:['pimp','pgrow','puv']},
+  {id:'eco',l:'Economic',m:['gdp','growth','gdppc','infl','popg']},
+  {id:'trade',l:'Trade',m:['imp','exp','open','tariff','lpi','fdi']},
+  {id:'market',l:'Market',m:['pop','cons','urban','net']},
+  {id:'sus',l:'Sustainability',m:['renew','ghgpc','ghg','forest']},
+  {id:'fin',l:'Finance',m:['fin','fx1y','fxvol','reserves','debt','cab','lend','rint','mcap','stocktr','credit','remit']},
+  {id:'regl',l:'Regulatory',m:['rix','breIT','breReg','cust','clear','tprim','tmanf']}
+];
+M.pimp = {k:'__pimp',l:'Product imports',u:'usd',d:'Imports of the selected product, US$ (UN Comtrade, latest reported year)'};
+M.pgrow = {k:'__pgrow',l:'Product import growth',u:'pct',d:'Average annual growth in imports of the selected product since the baseline year'};
+M.puv = {k:'__puv',l:'Import unit value',u:'usdkg',d:'Average import price of the selected product, US$ per kg'};
+M.fin = {k:'__fin',l:'Financial stability',u:'score',d:'iDINKRA financial stability index, 0–100 (currency stability and volatility, reserves, debt, current account, inflation)'};
+M.fx1y = {k:'__fx1y',l:'Currency vs US$, 1 year',u:'pctc',d:'Change in the currency\'s value against the US dollar over 12 months (negative = depreciation)'};
+M.fxvol = {k:'__fxvol',l:'Currency volatility',u:'pct',d:'Annualised volatility of the exchange rate over the last 30 days',low:true};
+M.mcap = {k:'cm_mkt_lcap_gd_zs',l:'Stock market size',u:'pct',d:'Market capitalisation of listed companies, % of GDP'};
+M.stocktr = {k:'cm_mkt_trad_gd_zs',l:'Stock trading volume',u:'pct',d:'Value of stocks traded, % of GDP'};
+M.lend = {k:'fr_inr_lend',l:'Lending rate',u:'pct',d:'Bank lending interest rate',low:true};
+M.rint = {k:'fr_inr_rinr',l:'Real interest rate',u:'pct',d:'Lending rate adjusted for inflation'};
+M.reserves = {k:'fi_res_totl_mo',l:'FX reserves',u:'months',d:'Total reserves in months of imports'};
+M.debt = {k:'gc_dod_totl_gd_zs',l:'Government debt',u:'pct',d:'Central government debt, % of GDP (~60 countries)',low:true};
+M.cab = {k:'bn_cab_xoka_gd_zs',l:'Current account',u:'pctc',d:'Current account balance, % of GDP'};
+M.credit = {k:'fs_ast_prvt_gd_zs',l:'Private credit',u:'pct',d:'Domestic credit to the private sector, % of GDP'};
+M.remit = {k:'bx_trf_pwkr_dt_gd_zs',l:'Remittances',u:'pct',d:'Personal remittances received, % of GDP'};
+M.opp = {k:'__opp',l:'Opportunity score',u:'score',d:'iDINKRA market opportunity score, 0–100, adjusted for market access and regulatory barriers'};
+const PRESETS = {
+  balanced:{l:'Balanced',w:{imp:.22,growth:.13,gdppc:.13,open:.08,tariff:.08,lpi:.08,infl:.13,rix:.15,fin:.08}},
+  large:{l:'Large markets',w:{imp:.42,growth:.05,gdppc:.23,open:.05,tariff:.05,lpi:.07,infl:.05,rix:.08,fin:.05}},
+  growth:{l:'Fast-growing',w:{imp:.13,growth:.37,gdppc:.05,open:.08,tariff:.08,lpi:.04,infl:.15,rix:.1,fin:.05}},
+  easy:{l:'Easy entry',w:{imp:.1,growth:.05,gdppc:.05,open:.12,tariff:.18,lpi:.12,infl:.08,rix:.3,fin:.1}}
+};
+const REG = {sub_saharan_africa:'Sub-Saharan Africa',europe_central_asia:'Europe & Central Asia',east_asia_pacific:'East Asia & Pacific',america:'Americas',middle_east_north_africa:'Middle East & North Africa',south_asia:'South Asia'};
+const INC = {high_income:'High income',upper_middle_income:'Upper-middle income',lower_middle_income:'Lower-middle income',low_income:'Low income'};
+
+const S = {view:'globe', tab:'opp', metric:'opp', sel:null, preset:'balanced', region:'', income:'', data:[], byNum:{}, byIso:{}, oppHi:new Set()};
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s);
+
+function fmt(v,u){
+  if(u==='txt') return v==null?'—':String(v);
+  if(v==null||isNaN(v)) return '—';
+  const a=Math.abs(v);
+  if(u==='usd'){ if(a>=1e12) return '$'+(v/1e12).toFixed(2)+'tn'; if(a>=1e9) return '$'+(v/1e9).toFixed(1)+'bn'; if(a>=1e6) return '$'+(v/1e6).toFixed(0)+'m'; return '$'+Math.round(v).toLocaleString('en-GB'); }
+  if(u==='pct') return v.toFixed(1)+'%';
+  if(u==='num'){ if(a>=1e9) return (v/1e9).toFixed(2)+'bn'; if(a>=1e6) return (v/1e6).toFixed(1)+'m'; return Math.round(v).toLocaleString('en-GB'); }
+  if(u==='idx') return v.toFixed(2);
+  if(u==='t') return v.toFixed(1)+' t';
+  if(u==='mt') return v.toFixed(0)+' Mt';
+  if(u==='score') return Math.round(v);
+  if(u==='idx1') return v.toFixed(1);
+  if(u==='pctc') return (v>0?'+':'')+v.toFixed(1)+'%';
+  if(u==='months') return v.toFixed(1)+' months';
+  if(u==='rate') return v>=100?v.toFixed(0):(v>=1?v.toFixed(2):v.toPrecision(3));
+  if(u==='usdoz') return '$'+Math.round(v).toLocaleString('en-GB');
+  if(u==='usdbbl') return '$'+v.toFixed(2);
+  if(u==='usdkg') return '$'+(v>=100?v.toFixed(0):v.toFixed(2))+'/kg';
+  if(u==='days') return v.toFixed(1)+' days';
+  return String(v);
+}
+function val(c,m){ if(m==='opp') return c.opp; if(m==='rix') return c.rix; if(m==='fin') return c.fin; if(m==='fx1y'||m==='fxvol'){ const f=fxOf(c); if(!f) return null; return m==='fx1y'?f.c1y:f.vol; } if(m==='pimp'||m==='pgrow'||m==='puv'){ const p=S.prod&&S.prod.by[c.iso3]; if(!p) return null; return m==='pimp'?p.value:(m==='pgrow'?p.cagr:p.uv); } const x=c.v[M[m].k]; return x?x[0]:null; }
+function yr(c,m){ if(m==='opp'||m==='rix'||m==='fin'||m==='fx1y'||m==='fxvol') return null; if(m==='pimp'||m==='puv'||m==='pgrow'){ const p=S.prod&&S.prod.by[c.iso3]; return p?p.year:null; } const x=c.v[M[m].k]; return x?x[1]:null; }
+
+/* ---------- opportunity score ---------- */
+function pctRanks(key, low){
+  const arr = S.data.map(c=>({c, v: val(c,key)})).filter(o=>o.v!=null);
+  let vals = arr.map(o=> key==='infl' ? -Math.abs(o.v-3) : ((key==='imp'||key==='pimp') ? Math.log10(Math.max(o.v,1)) : o.v));
+  if(low && key!=='infl') vals = vals.map(v=>-v);
+  const sorted=[...vals].sort((a,b)=>a-b);
+  const r=new Map();
+  arr.forEach((o,i)=>{ const v=vals[i]; let lo=d3.bisectLeft(sorted,v), hi=d3.bisectRight(sorted,v); r.set(o.c.id, ((lo+hi)/2)/sorted.length); });
+  return r;
+}
+function curOf(c){ return S.fx&&S.fx.cur? S.fx.cur[c.iso3] : null; }
+function fxOf(c){ const k=curOf(c); return k&&S.fx.fx? S.fx.fx[k]||null : null; }
+function computeFin(){
+  const comps={fxstab:null,fxvol:true,reserves:false,debt:true,cab:false,infl:null}, ranks={};
+  const absr=(fn)=>{ const arr=S.data.map(c=>({c,v:fn(c)})).filter(o=>o.v!=null); const vals=arr.map(o=>o.v).sort((a,b)=>a-b); const m=new Map(); arr.forEach(o=>{ const lo=d3.bisectLeft(vals,o.v), hi=d3.bisectRight(vals,o.v); m.set(o.c.id,((lo+hi)/2)/vals.length); }); return m; };
+  ranks.fxstab=absr(c=>{ const f=fxOf(c); return f&&f.c1y!=null? -Math.abs(f.c1y) : null; });
+  ranks.fxvol=absr(c=>{ const f=fxOf(c); return f&&f.vol!=null? -f.vol : null; });
+  ranks.reserves=pctRanks('reserves',false); ranks.debt=pctRanks('debt',true); ranks.cab=pctRanks('cab',false); ranks.infl=pctRanks('infl',true);
+  S.data.forEach(c=>{ const r=Object.keys(ranks).map(k=>ranks[k].get(c.id)).filter(x=>x!=null); c.fin = (r.length>=4 && ranks.reserves.get(c.id)!=null) ? 100*d3.mean(r) : null; });
+}
+function computeReg(){
+  const comps=['breIT','breReg','cust','clear','tariff'], ranks={};
+  comps.forEach(k=>ranks[k]=pctRanks(k,M[k].low));
+  S.data.forEach(c=>{ const r=comps.map(k=>ranks[k].get(c.id)).filter(x=>x!=null); c.rix = r.length>=2 ? 100*d3.mean(r) : null; });
+}
+function currentCats(){ if(!window.IDK_RULES) return []; const pr=($('product')&&$('product').value)||''; const c=IDK_RULES.detect(pr); if(IDK_RULES.cbamSector&&S.hs&&IDK_RULES.cbamSector(S.hs[0])&&!c.includes('cbam')) c.push('cbam'); if(S.hs&&IDK_RULES.cbamSector&&!IDK_RULES.cbamSector(S.hs[0])){ const i=c.indexOf('cbam'); if(i>=0) c.splice(i,1); } return c; }
+function computeOpp(){
+  let w = {...PRESETS[S.preset].w};
+  if(S.prod){ w.pimp=w.imp+0.05; delete w.imp; w.pgrow=0.12; }
+  const ranks = {};
+  Object.keys(w).forEach(k=> ranks[k]=pctRanks(k, M[k].low));
+  const origin = $('origin') ? $('origin').value : '';
+  S.data.forEach(c=>{
+    let s=0, tw=0;
+    for(const k in w){ let r=ranks[k].get(c.id); if(r==null && S.prod && (k==='pimp'||k==='pgrow')) r=0.3; if(r!=null){ s+=r*w[k]; tw+=w[k]; } }
+    c.oppBase = tw>=0.5 ? 100*s/tw : null;
+    if(c.iso3===origin) c.oppBase=null;
+  });
+  const cats=currentCats(), oc=S.byIso[origin];
+  S.cats=cats;
+  S.data.forEach(c=>{
+    c.acc = (window.IDK_RULES && oc) ? IDK_RULES.assess(c.iso3, origin, cats, oc.inc) : {flags:[],access:[],penalty:0,bonus:0};
+    c.opp = c.oppBase==null ? null : Math.max(0, Math.min(100, c.oppBase + c.acc.bonus - c.acc.penalty));
+  });
+}
+
+/* ---------- UI scaffolding ---------- */
+const TAB_ICON={opp:['opportunity','#B79CFF'],prod:['product','#E2A23B'],eco:['economic','#6FA8DC'],trade:['trade','#5FB3C9'],market:['market','#D89857'],sus:['sustainability','#5FB8A0'],fin:['finance','#D4BD72'],regl:['regulatory','#C29ADF']};
+function buildTabs(){
+  const t=$('tabs'); t.textContent='';
+  TABS.forEach(tb=>{
+    const b=document.createElement('button'); b.type='button'; b.role='tab';
+    const ic=TAB_ICON[tb.id]; if(ic){ const im=document.createElement('img'); im.src='assets/icons/'+ic[0]+'.svg'; im.alt=''; im.width=18; im.height=18; b.appendChild(im); b.style.setProperty('--tc',ic[1]); }
+    b.appendChild(document.createTextNode(tb.l));
+    b.setAttribute('aria-selected', S.tab===tb.id);
+    b.onclick=()=>{ S.tab=tb.id; S.metric=tb.m[0]; buildTabs(); renderAll(); };
+    t.appendChild(b);
+  });
+}
+function buildMetrics(){
+  const tab=TABS.find(t=>t.id===S.tab), box=$('metrics'); box.textContent='';
+  if(S.tab==='prod'&&!S.prod){ const h=el('span','hint', S.prodLoading?'Loading live UN Comtrade data…':'Pick a product code (HS) in the Advisor to load live trade data for that product.'); box.appendChild(h); return; }
+  tab.m.forEach(m=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=M[m].l; b.setAttribute('aria-pressed', S.metric===m);
+    b.onclick=()=>{ S.metric=m; renderAll(); }; box.appendChild(b);
+  });
+  if(S.tab==='fin'){ const d=el('span','hint','Information only, not investment advice. iDINKRA Intelligence does not offer trading, brokerage or investment advice.'); d.style.flexBasis='100%'; box.appendChild(d); }
+  if(S.tab==='opp'){
+    const p=document.createElement('span'); p.className='hint'; p.style.alignSelf='center';
+    p.textContent='Emphasis: '+PRESETS[S.preset].l+' — change it in the Advisor.'; box.appendChild(p);
+  }
+}
+function filtered(){ return S.data.filter(c=>(!S.region||c.reg===S.region)&&(!S.income||c.inc===S.income)); }
+
+function renderKPIs(){
+  const box=$('kpis'); box.textContent='';
+  const sum=k=>d3.sum(S.data,c=>c.v[k]?c.v[k][0]:0);
+  const wavg=(k,wk)=>{ let s=0,w=0; S.data.forEach(c=>{ if(c.v[k]&&c.v[wk]){ s+=c.v[k][0]*c.v[wk][0]; w+=c.v[wk][0]; } }); return w? s/w : null; };
+  const per={
+    opp:[['Markets scored',S.data.filter(c=>c.opp!=null).length,'num','of '+S.data.length+' countries with data'],['World import demand',sum('ne_imp_gnfs_cd'),'usd','goods & services'],['World GDP',sum('ny_gdp_mktp_cd'),'usd','sum of countries'],['World population',sum('sp_pop_totl'),'num','']],
+    eco:[['World GDP',sum('ny_gdp_mktp_cd'),'usd','sum of countries'],['Avg growth',wavg('ny_gdp_mktp_kd_zg','ny_gdp_mktp_cd'),'pct','GDP-weighted'],['Median inflation',d3.median(S.data,c=>val(c,'infl')),'pct','across countries'],['World population',sum('sp_pop_totl'),'num','']],
+    trade:[['World exports',sum('ne_exp_gnfs_cd'),'usd','goods & services'],['World imports',sum('ne_imp_gnfs_cd'),'usd','goods & services'],['Median tariff',d3.median(S.data,c=>val(c,'tariff')),'pct','weighted mean, 2022'],['Median LPI',d3.median(S.data,c=>val(c,'lpi')),'idx','logistics, 1–5']],
+    market:[['World population',sum('sp_pop_totl'),'num',''],['Median consumer spend',d3.median(S.data,c=>val(c,'cons')),'usd','per head, 2015 US$'],['Median urban share',d3.median(S.data,c=>val(c,'urban')),'pct',''],['Median internet use',d3.median(S.data,c=>val(c,'net')),'pct','']],
+    prod:S.prod?[['Product',S.prod.label,'txt',S.prod.hs?'HS '+S.prod.hs:''],['World imports',S.prod.total,'usd','reporting countries, latest year'],['Importing countries',S.prod.rows.length,'num','with recent data'],['Median unit value',d3.median(S.prod.rows,r=>r.uv),'usdkg','US$ per kg']]:[['Product','—','txt','choose an HS code'],['World imports',null,'usd',''],['Importing countries',null,'num',''],['Median unit value',null,'usdkg','']],
+    fin:[['Median financial stability',d3.median(S.data,c=>c.fin),'score','index, 0–100'],['Gold',comLatest('gold'),'usdoz','per troy ounce'],['Crude oil (Brent)',comLatest('brent'),'usdbbl','per barrel'],['Median currency move',d3.median(S.data,c=>val(c,'fx1y')),'pctc','vs US$, 12 months']],
+    regl:[['Median regulatory ease',d3.median(S.data,c=>c.rix),'score','index, 0–100'],['Median B-READY trade score',d3.median(S.data,c=>val(c,'breIT')),'idx1','~100 countries, 2024–25'],['Median import clearance',d3.median(S.data,c=>val(c,'clear')),'days','Enterprise Surveys'],['Median primary-goods tariff',d3.median(S.data,c=>val(c,'tprim')),'pct','weighted mean, 2022']],
+    sus:[['Total GHG',sum('en_ghg_all_mt_ce_ar5'),'mt','CO₂e, all countries'],['Median renewables',d3.median(S.data,c=>val(c,'renew')),'pct','of final energy'],['Median GHG / head',d3.median(S.data,c=>val(c,'ghgpc')),'t','CO₂e'],['Median forest cover',d3.median(S.data,c=>val(c,'forest')),'pct','of land']]
+  }[S.tab];
+  per.forEach(([l,v,u,s])=>{
+    const d=document.createElement('div'); d.className='kpi';
+    const a=document.createElement('div'); a.className='l'; a.textContent=l;
+    const b=document.createElement('div'); b.className='v'; b.textContent=fmt(v,u);
+    const c=document.createElement('div'); c.className='s'; c.textContent=s||' ';
+    d.append(a,b,c); box.appendChild(d);
+  });
+}
+
+/* ---------- map ---------- */
+let svg,g,path,proj,zoom,features,W,H;
+const RAMP=['#262a52','#33307a','#45399b','#5944bc','#6B4FD1','#9177e6','#C3ADFF'];
+function color(){
+  const m=S.metric, vals=S.data.map(c=>val(c,m)).filter(v=>v!=null); if(!vals.length) vals.push(0,1);
+  let q=d3.scaleQuantile().domain(m==='imp'||m==='exp'||m==='gdp'||m==='pop'||m==='ghg'||m==='pimp'?vals.map(v=>Math.log10(Math.max(v,1))):vals).range(M[m].low?[...RAMP].reverse():RAMP);
+  const tr = (m==='imp'||m==='exp'||m==='gdp'||m==='pop'||m==='ghg'||m==='pimp') ? v=>Math.log10(Math.max(v,1)) : v=>v;
+  return {f:v=> v==null?null:q(tr(v)), q, tr};
+}
+/* ---------- 3D globe ---------- */
+let G=null, gFeatures=null, gW=0;
+function webglOK(){ try{ const c=document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl')||c.getContext('experimental-webgl'))); }catch(e){ return false; } }
+const escH=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function initGlobe(){
+  if(typeof Globe!=='function'||!webglOK()){ S.view='flat'; return false; }
+  gFeatures=features.filter(f=>f.id!=='010');
+  const el=$('globe');
+  G=Globe()(el)
+    .backgroundColor('rgba(0,0,0,0)')
+    .showAtmosphere(true).atmosphereColor('#7B61E0').atmosphereAltitude(0.17)
+    .showGraticules(true)
+    .polygonsData(gFeatures)
+    .polygonSideColor(f=>{ const c=S.byNum[f.id]; return c&&S.sel===c.iso3?'rgba(226,162,59,.55)':'rgba(107,79,209,.28)'; })
+    .polygonStrokeColor(()=> 'rgba(10,12,28,.9)')
+    .polygonsTransitionDuration(500)
+    .polygonLabel(f=>{ const c=S.byNum[f.id]; if(!c) return ''; const m=S.metric, v=val(c,m), y=yr(c,m);
+      return '<div class="gtip"><b>'+escH(c.n)+'</b>'+escH(M[m].l)+': '+escH(fmt(v,M[m].u))+(y?' ('+y+')':'')+'<br><span>Opportunity '+escH(fmt(c.opp,'score'))+' · Regulatory ease '+escH(fmt(c.rix,'score'))+'</span></div>'; })
+    .onPolygonClick(f=>{ const c=S.byNum[f.id]; if(c){ stopSpin(); select(c.iso3); } })
+    .onPolygonHover(h=>{ el.style.cursor=h?'pointer':'grab'; });
+  try{ const mat=G.globeMaterial(); mat.color.set('#121540'); if(mat.emissive) mat.emissive.set('#0b0d2a'); mat.shininess=8; }catch(e){}
+  const ctl=G.controls(); ctl.autoRotate=!matchMedia('(prefers-reduced-motion: reduce)').matches; ctl.autoRotateSpeed=0.45; ctl.enableDamping=true;
+  el.addEventListener('pointerdown',stopSpin,{passive:true});
+  G.pointOfView({lat:12,lng:5,altitude:homeAlt()},0);
+  return true;
+}
+function homeAlt(){ return $('mapbox').clientWidth<700?2.9:2.1; }
+function stopSpin(){ if(G){ G.controls().autoRotate=false; } }
+function sizeGlobe(){ if(!G) return; const W=$('mapbox').clientWidth; const H=Math.max(320,Math.min(620,Math.round(W*(W<700?0.95:0.6)))); G.width(W).height(H); }
+function paintGlobe(){
+  if(!G) return;
+  updateArcs();
+  const col=color(), m=S.metric;
+  const vals=S.data.map(c=>val(c,m)).filter(v=>v!=null);
+  const lg=['imp','exp','gdp','pop','ghg','pimp'].includes(m);
+  const tr=v=>lg?Math.log10(Math.max(v,1)):v;
+  const ext=d3.extent(vals.map(tr));
+  const norm=v=>{ if(v==null||ext[0]==null||ext[0]===ext[1]) return 0; let t=(tr(v)-ext[0])/(ext[1]-ext[0]); if(M[m].low) t=1-t; return Math.max(0,Math.min(1,t)); };
+  G.polygonCapColor(f=>{ const c=S.byNum[f.id]; if(!c) return '#232744'; if(S.sel===c.iso3) return '#E2A23B'; const v=val(c,m); const inF=(!S.region||c.reg===S.region)&&(!S.income||c.inc===S.income); const k=v==null?'#232744':col.f(v); return inF?k:'rgba(35,39,68,.55)'; })
+   .polygonAltitude(f=>{ const c=S.byNum[f.id]; if(!c) return 0.004; const v=val(c,m); const inF=(!S.region||c.reg===S.region)&&(!S.income||c.inc===S.income); const base=v==null?0.004:0.008+0.11*norm(v); return (S.sel===c.iso3?base+0.03:base)*(inF?1:0.35); })
+   .polygonSideColor(G.polygonSideColor());
+}
+function flyTo(iso){
+  if(!G||!gFeatures) return; const c=S.byIso[iso]; if(!c) return;
+  const f=gFeatures.find(x=>x.id===c.num); if(!f) return;
+  const [lng,lat]=d3.geoCentroid(f); G.pointOfView({lat,lng,altitude:$('mapbox').clientWidth<700?2.3:1.7},900);
+}
+function setView(v){
+  S.view=v; $('mapbox').classList.toggle('globe-on',v==='globe');
+  $('vGlobe').setAttribute('aria-pressed',v==='globe'); $('vFlat').setAttribute('aria-pressed',v==='flat');
+  if(v==='globe'&&!G&&!initGlobe()){ v='flat'; S.view='flat'; $('mapbox').classList.remove('globe-on'); $('vGlobe').disabled=true; $('vGlobe').title='3D needs WebGL, which this browser does not provide'; }
+  if(v==='globe'){ sizeGlobe(); paintGlobe(); } else { sizeMap(); paintMap(); }
+}
+/* ---------- starfield, reveal, hero, skyline, arcs ---------- */
+function initStars(){
+  const c=$('stars'); if(!c) return; const ctx=c.getContext('2d'); let W,H,stars=[],mx=0,my=0;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const size=()=>{ const d=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; c.width=W*d; c.height=H*d; ctx.setTransform(d,0,0,d,0,0);
+    const n=Math.round(W*H/5200); stars=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()*0.9+0.1,p:Math.random()*6.28})); };
+  size(); addEventListener('resize',size,{passive:true});
+  addEventListener('pointermove',e=>{ mx=(e.clientX/W-.5); my=(e.clientY/H-.5); },{passive:true});
+  let t0=performance.now();
+  const draw=now=>{ const t=(now-t0)/1000; ctx.clearRect(0,0,W,H); const sy=scrollY*0.04;
+    for(const s of stars){ const tw=reduce?0.8:0.55+0.45*Math.sin(t*1.3+s.p); const x=(s.x+mx*30*s.z+W)%W, y=((s.y+my*20*s.z-sy*s.z)%H+H)%H;
+      ctx.globalAlpha=tw*s.z; ctx.fillStyle=s.z>0.85?'#F0BE68':'#E9E4FF'; ctx.beginPath(); ctx.arc(x,y,s.z*1.3,0,6.283); ctx.fill(); }
+    if(!reduce&&!document.hidden) requestAnimationFrame(draw); };
+  requestAnimationFrame(draw); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!reduce) requestAnimationFrame(draw); });
+}
+function initReveal(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
+  const els=[...document.querySelectorAll('.kpis,.grid .card,#advisor,#profile,footer')];
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }),{rootMargin:'0px 0px -8% 0px'});
+  els.forEach((el,i)=>{ el.classList.add('rv'); el.style.transitionDelay=(Math.min(i,4)*60)+'ms'; io.observe(el); });
+}
+function heroStats(){
+  const n=S.data.filter(c=>c.opp!=null).length; if($('hcMarkets')) $('hcMarkets').textContent=n;
+  if($('hcImports')) $('hcImports').textContent=fmt(d3.sum(S.data,c=>c.v.ne_imp_gnfs_cd?c.v.ne_imp_gnfs_cd[0]:0),'usd');
+  if($('hcFx')) $('hcFx').textContent=S.fx&&S.fx.fx&&S.fx.cur?new Set(Object.values(S.fx.cur).filter(k=>k&&S.fx.fx[k]&&!['XAU','XAG'].includes(k))).size:'—';
+}
+function renderSkyline(arr,m){
+  const sk=$('skyline'); if(!sk) return; sk.textContent='';
+  const n=window.innerWidth<700?6:10, top=arr.slice(0,n); if(!top.length) return;
+  const vals=top.map(c=>val(c,m)), lg=['imp','exp','gdp','pop','ghg','pimp'].includes(m);
+  const tr=v=>lg?Math.log10(Math.max(v,1)):Math.abs(v);
+  const tv=vals.map(tr), mx=d3.max(tv)||1, mn=d3.min(tv)||0;
+  const hgt=t=> M[m].low ? 40+120*(1-(t-mn)/((mx-mn)||1)) : 40+120*((t-Math.min(0,mn*0.9))/((mx-Math.min(0,mn*0.9))||1));
+  top.forEach((c,i)=>{
+    const cb=document.createElement('div'); cb.className='cube'+(S.sel===c.iso3?' sel':''); cb.style.height=Math.round(hgt(tv[i]))+'px';
+    cb.title=(i+1)+'. '+c.n+' · '+M[m].l+': '+fmt(val(c,m),M[m].u);
+    cb.innerHTML='<i class="rt"></i><i class="tp"></i><i class="fr"></i><span class="rk"></span><span class="lbl"></span>';
+    cb.querySelector('.rk').textContent=i+1; cb.querySelector('.lbl').textContent=c.iso3;
+    cb.onclick=()=>select(c.iso3); sk.appendChild(cb);
+  });
+}
+let centroids=null;
+function centroidOf(c){ if(!gFeatures) return null; if(!centroids){ centroids={}; gFeatures.forEach(f=>{ centroids[f.id]=d3.geoCentroid(f); }); } return centroids[c.num]||null; }
+function updateArcs(){
+  if(!G) return;
+  const src=S.byIso[S.focus]||S.byIso[S.sel]||S.byIso[$('origin')?$('origin').value:'GHA']; const oc=src; const o=src&&centroidOf(src); if(!o){ G.arcsData([]); G.ringsData([]); return; }
+  const score=c=>c.oppBase!=null?c.oppBase:c.opp;
+  let targets=S.data.filter(c=>score(c)!=null&&c.iso3!==src.iso3&&centroidOf(c)&&(!S.region||c.reg===S.region)).sort((a,b)=>score(b)-score(a)).slice(0,8);
+  const arcs=targets.map(t=>{ const d=centroidOf(t); return d?{sLat:o[1],sLng:o[0],eLat:d[1],eLng:d[0],sel:t.iso3===S.sel}:null; }).filter(Boolean);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  G.arcsData(arcs).arcStartLat('sLat').arcStartLng('sLng').arcEndLat('eLat').arcEndLng('eLng')
+   .arcColor(()=>['rgba(240,190,104,.95)','rgba(195,173,255,.85)'])
+   .arcStroke(a=>a.sel?0.9:0.55).arcAltitudeAutoScale(0.42).arcDashLength(0.45).arcDashGap(0.18).arcDashAnimateTime(reduce?0:2600);
+  G.ringsData([{lat:o[1],lng:o[0]}]).ringColor(()=>t=>`rgba(240,190,104,${1-t})`).ringMaxRadius(5).ringPropagationSpeed(2.2).ringRepeatPeriod(reduce?0:1500);
+}
+/* ---------- idle tour: shift focus to a random country ---------- */
+let lastAct=Date.now(), lastTour=0;
+function hideCap(){ const c=$('gcap'); if(c) c.hidden=true; }
+function showCap(c){
+  const cap=$('gcap'); if(!cap) return; cap.textContent='';
+  const t1=document.createElement('span'); t1.textContent='Exploring ';
+  const b=document.createElement('b'); b.textContent=c.n;
+  const t2=document.createElement('span'); t2.textContent=' · opportunity '+fmt(c.opp,'score')+' · arcs show its top markets · tap to open';
+  cap.append(t1,b,t2); cap.hidden=false; cap.onclick=()=>select(c.iso3);
+}
+function tourStep(){
+  const pool=S.data.filter(c=>c.oppBase!=null&&centroidOf(c)&&c.iso3!==S.focus);
+  if(!pool.length) return; const c=pool[Math.floor(Math.random()*pool.length)];
+  S.focus=c.iso3; stopSpin(); flyTo(c.iso3); updateArcs(); showCap(c); lastTour=Date.now();
+}
+function initTour(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const act=()=>{ lastAct=Date.now(); };
+  ['pointerdown','keydown','wheel','touchstart','scroll'].forEach(ev=>addEventListener(ev,act,{passive:true}));
+  let lastMove=0; addEventListener('pointermove',()=>{ const n=Date.now(); if(n-lastMove>500){ lastMove=n; act(); } },{passive:true});
+  let onScreen=true;
+  if('IntersectionObserver' in window){ new IntersectionObserver(es=>{ onScreen=es[0].isIntersecting; }).observe($('mapbox')); }
+  setInterval(()=>{ const n=Date.now(); if(S.view==='globe'&&G&&onScreen&&!document.hidden&&n-lastAct>12000&&n-lastTour>9000) tourStep(); },1000);
+}
+function initTilt(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(hover: none)').matches) return;
+  document.addEventListener('pointermove',e=>{
+    const t=e.target.closest&&e.target.closest('.kpi,.com,.mk'); 
+    document.querySelectorAll('.tilting').forEach(x=>{ if(x!==t){ x.style.transform=''; x.classList.remove('tilting'); } });
+    if(!t) return; const r=t.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    t.classList.add('tilting'); t.style.transform=`perspective(700px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg) translateZ(6px)`;
+  },{passive:true});
+}
+function initMap(world){
+  svg=d3.select('#map');
+  features=topojson.feature(world, world.objects.countries).features;
+  g=svg.append('g');
+  zoom=d3.zoom().scaleExtent([1,8]).on('zoom',e=>{ g.attr('transform',e.transform); g.selectAll('path.c').attr('stroke-width',.4/e.transform.k); });
+  svg.call(zoom);
+  $('zin').onclick=()=>{ if(S.view==='globe'&&G){ stopSpin(); const p=G.pointOfView(); G.pointOfView({altitude:Math.max(0.6,p.altitude/1.4)},400); } else svg.transition().call(zoom.scaleBy,1.6); };
+  $('zout').onclick=()=>{ if(S.view==='globe'&&G){ stopSpin(); const p=G.pointOfView(); G.pointOfView({altitude:Math.min(4,p.altitude*1.4)},400); } else svg.transition().call(zoom.scaleBy,1/1.6); };
+  $('zreset').onclick=()=>{ if(S.view==='globe'&&G){ G.pointOfView({lat:12,lng:5,altitude:homeAlt()},700); G.controls().autoRotate=true; } else svg.transition().call(zoom.transform,d3.zoomIdentity); };
+  sizeMap();
+  new ResizeObserver(()=>{ if(S.view==='globe') sizeGlobe(); else { sizeMap(); paintMap(); } }).observe($('mapbox'));
+  $('vGlobe').onclick=()=>setView('globe'); $('vFlat').onclick=()=>setView('flat');
+  setView('globe'); initTilt();
+}
+function sizeMap(){
+  W=$('mapbox').clientWidth; H=Math.max(240, Math.round(W*0.5));
+  svg.attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  proj=d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:'Sphere'});
+  path=d3.geoPath(proj);
+  g.selectAll('*').remove();
+  g.append('path').attr('class','sphere').attr('d',path({type:'Sphere'}));
+  g.append('path').attr('class','grat').attr('d',path(d3.geoGraticule10()));
+  g.selectAll('path.c').data(features.filter(f=>f.id!=='010')).join('path').attr('class','c').attr('d',path)
+   .on('mousemove',(e,f)=>showTip(e,f)).on('mouseleave',()=>{$('tip').style.display='none';})
+   .on('click',(e,f)=>{ const c=S.byNum[f.id]; if(c) select(c.iso3); });
+}
+function paintMap(){
+  paintGlobe();
+  const col=color(), m=S.metric;
+  g.selectAll('path.c').each(function(f){
+    const c=S.byNum[f.id], v=c?val(c,m):null, el=d3.select(this);
+    const inF = c && (!S.region||c.reg===S.region) && (!S.income||c.inc===S.income);
+    el.classed('nodata', v==null).attr('fill', v==null?null:col.f(v))
+      .classed('sel', !!(c&&S.sel===c.iso3)).style('opacity', inF||!c ? 1 : .25);
+  });
+  g.selectAll('path.sel').raise();
+  // legend
+  const lg=$('legend'); lg.textContent='';
+  const t=document.createElement('span'); t.textContent=M[m].d+(M[m].low?' · lower is better':'');
+  const bar=document.createElement('span'); bar.className='bar';
+  (M[m].low?[...RAMP].reverse():RAMP).forEach(c=>{const i=document.createElement('i'); i.style.background=c; bar.appendChild(i);});
+  const q=col.q.quantiles(), inv = (m==='imp'||m==='exp'||m==='gdp'||m==='pop'||m==='ghg'||m==='pimp') ? v=>Math.pow(10,v) : v=>v;
+  const lo=document.createElement('span'), hi=document.createElement('span');
+  const dom=col.q.domain(); lo.textContent=fmt(inv(d3.min(dom)),M[m].u); hi.textContent=fmt(inv(d3.max(dom)),M[m].u);
+  const nd=document.createElement('span'); nd.innerHTML='<i style="display:inline-block;width:10px;height:10px;background:#232744;border-radius:2px;vertical-align:middle"></i> no data';
+  lg.append(lo,bar,hi,nd); const br=document.createElement('div'); br.style.flexBasis='100%'; br.append(t); lg.append(br);
+  $('mapTitle').textContent = M[m].l + ' — world map';
+}
+function showTip(e,f){
+  const c=S.byNum[f.id], tip=$('tip'); if(!c){tip.style.display='none';return;}
+  const m=S.metric, v=val(c,m), y=m==='opp'?'':(yr(c,m)?' ('+yr(c,m)+')':'');
+  tip.textContent='';
+  const b=document.createElement('b'); b.textContent=c.n;
+  const s=document.createElement('div'); s.textContent=M[m].l+': '+fmt(v,M[m].u)+y;
+  const o=document.createElement('div'); o.style.color='var(--muted)'; o.style.fontSize='12px'; o.textContent='Opportunity '+fmt(c.opp,'score')+' · Regulatory ease '+fmt(c.rix,'score')+(c.acc&&c.acc.flags.filter(x=>x.lvl!=='info').length?' · '+c.acc.flags.filter(x=>x.lvl!=='info').length+' barrier(s)':'');
+  tip.append(b,s,o);
+  const r=$('mapbox').getBoundingClientRect(); let x=e.clientX-r.left+14, y2=e.clientY-r.top+14;
+  tip.style.display='block'; if(x+tip.offsetWidth>r.width) x=e.clientX-r.left-tip.offsetWidth-14; if(y2+tip.offsetHeight>r.height) y2=e.clientY-r.top-tip.offsetHeight-14;
+  tip.style.left=x+'px'; tip.style.top=y2+'px';
+}
+
+/* ---------- profile ---------- */
+function rankOf(c,m){
+  const arr=S.data.filter(x=>val(x,m)!=null).sort((a,b)=> M[m].low ? val(a,m)-val(b,m) : val(b,m)-val(a,m));
+  const i=arr.indexOf(c); return i<0?null:[i+1,arr.length];
+}
+function spark(series,u,label){
+  const wrap=document.createElement('div');
+  const l=document.createElement('div'); l.className='pm';
+  const t=document.createElement('div'); t.className='l'; t.textContent=label;
+  l.appendChild(t);
+  if(!series||series.length<2){ const n=document.createElement('div'); n.className='r'; n.textContent='No series'; l.appendChild(n); return l; }
+  const w=300,h=56, x=d3.scaleLinear().domain(d3.extent(series,d=>d[0])).range([4,w-4]), y=d3.scaleLinear().domain(d3.extent(series,d=>d[1])).nice().range([h-6,6]);
+  const s=d3.create('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('class','spark').attr('role','img').attr('aria-label',label+' trend');
+  if(y.domain()[0]<0&&y.domain()[1]>0) s.append('line').attr('x1',0).attr('x2',w).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','#3a3d42').attr('stroke-dasharray','3 3');
+  s.append('path').attr('d',d3.line().x(d=>x(d[0])).y(d=>y(d[1]))(series)).attr('fill','none').attr('stroke','var(--purple2)').attr('stroke-width',2);
+  const last=series[series.length-1]; s.append('circle').attr('cx',x(last[0])).attr('cy',y(last[1])).attr('r',3.5).attr('fill','var(--gold2)');
+  l.appendChild(s.node());
+  const r=document.createElement('div'); r.className='r'; r.textContent=series[0][0]+'–'+last[0]+' · latest '+fmt(last[1],u); l.appendChild(r);
+  return l;
+}
+function renderProfile(){
+  const p=$('profile'); p.textContent='';
+  const c=S.byIso[S.sel];
+  if(!c){
+    const h=document.createElement('h2'); h.textContent='Country profile';
+    const q=document.createElement('p'); q.className='hint'; q.textContent='Select a country on the map, in the ranking or via search to see its economic, trade, market and sustainability profile.';
+    p.append(h,q); return;
+  }
+  const h=document.createElement('h3'); h.textContent=c.n; p.appendChild(h);
+  const tg=document.createElement('div'); tg.className='tags';
+  [REG[c.reg],INC[c.inc],c.ll==='landlocked'?'Landlocked':null,(c.iso3===$('origin').value?'Your exporting country':'Opportunity '+fmt(c.opp,'score')+'/100')].filter(Boolean).forEach(t=>{const s=document.createElement('span'); s.className='tag'; s.textContent=t; tg.appendChild(s);});
+  p.appendChild(tg);
+  const groups=[['Economic',['gdp','growth','gdppc','infl']],['Trade',['imp','exp','tariff','lpi']],['Market',['pop','cons','urban','net']],['Sustainability',['renew','ghgpc','forest','ghg']],['Regulatory',['rix','breIT','cust','clear']],['Finance',['fin','fx1y','fxvol','reserves']]];
+  groups.forEach(([gname,ms])=>{
+    const s=document.createElement('div'); s.className='sect'; s.textContent=gname; p.appendChild(s);
+    const gr=document.createElement('div'); gr.className='pgrid';
+    ms.forEach(m=>{
+      const d=document.createElement('div'); d.className='pm';
+      const l=document.createElement('div'); l.className='l'; l.textContent=M[m].l;
+      const v=document.createElement('div'); v.className='v'; v.textContent=fmt(val(c,m),M[m].u);
+      const r=document.createElement('div'); r.className='r'; const rk=rankOf(c,m); r.textContent=(rk?'#'+rk[0]+' of '+rk[1]:'')+(yr(c,m)?' · '+yr(c,m):'');
+      d.append(l,v,r); gr.appendChild(d);
+    });
+    p.appendChild(gr);
+  });
+  renderProduct(p,c);
+  renderAccess(p,c);
+  renderCurrency(p,c);
+  const s2=document.createElement('div'); s2.className='sect'; s2.textContent='Trends'; p.appendChild(s2);
+  const tr=document.createElement('div'); tr.className='pgrid';
+  tr.append(spark(c.s.ny_gdp_mktp_kd_zg,'pct','GDP growth'), spark(c.s.ne_imp_gnfs_cd,'usd','Imports'), spark(c.s.fp_cpi_totl_zg,'pct','Inflation'), spark(c.s.eg_fec_rnew_zs,'pct','Renewables share'));
+  p.appendChild(tr);
+  const bw=document.createElement('div'); bw.style.marginTop='14px';
+  const b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent='iDINKRA country brief'; b.id='briefBtn';
+  const st=document.createElement('div'); st.className='status'; st.id='briefStatus';
+  const out=document.createElement('div'); out.className='ai'; out.id='briefOut';
+  bw.append(b,st,out); p.appendChild(bw);
+  b.onclick=()=>countryBrief(c);
+  if(window.IDK_HOOKS&&IDK_HOOKS.afterProfile) try{ IDK_HOOKS.afterProfile(c); }catch(e){ console.warn(e); }
+}
+function flagEl(lvl,title,detail){
+  const d=el('div','flag'); const b=el('b'); const lv=el('span','lv '+lvl,{high:'HIGH',med:'MEDIUM',info:'NOTE',ok:'ACCESS'}[lvl]); b.append(lv, document.createTextNode(title)); d.append(b, el('p',null,detail)); return d;
+}
+function renderAccess(p,c){
+  const origin=$('origin').value, oc=S.byIso[origin], prod=$('product').value.trim();
+  const s=el('div','sect', c.iso3===origin ? 'Market access' : 'Market access from '+(oc?oc.n:'')+(prod?' · '+prod:'')); p.appendChild(s);
+  if(c.iso3===origin){ p.appendChild(el('p','hint','This is the selected exporting country. Choose a different country to see its barriers and access.')); return; }
+  const A=c.acc||{flags:[],access:[]};
+  A.access.forEach(x=>p.appendChild(flagEl('ok',x.t,x.d)));
+  A.flags.forEach(x=>p.appendChild(flagEl(x.lvl,x.t,x.d)));
+  if(!A.access.length&&!A.flags.length) p.appendChild(el('p','hint','No specific barriers or preferences flagged'+(prod?' for this product':'')+'. Standard customs procedures and MFN tariffs apply.'));
+  if(!prod) p.appendChild(el('p','hint','Enter a product in the Advisor to screen product-specific rules (EUDR, SPS, cosmetics, data, licensing…).'));
+  if(c.oppBase!=null){ const n=el('p','hint','Opportunity '+fmt(c.oppBase,'score')+' on data'+(c.acc.bonus?' + '+c.acc.bonus+' access':'')+(c.acc.penalty?' − '+c.acc.penalty+' barriers':'')+' = '+fmt(c.opp,'score')); n.style.marginTop='8px'; p.appendChild(n); }
+}
+function select(iso,quiet){ S.sel=iso; if(!quiet){ S.focus=null; hideCap(); stopSpin(); flyTo(iso); } paintMap(); renderProfile(); if(!quiet&&window.innerWidth<1100) $('profile').scrollIntoView({behavior:'smooth',block:'start'}); }
+
+/* ---------- ranking ---------- */
+function renderRank(){
+  const m=S.metric, t=$('rankTable'); t.textContent='';
+  const arr=filtered().filter(c=>val(c,m)!=null).sort((a,b)=> M[m].low? val(a,m)-val(b,m) : val(b,m)-val(a,m)).slice(0,15);
+  $('rankTitle').textContent=(M[m].low?'Best (lowest) ':'Top ')+'15 · '+M[m].l;
+  $('rankHint').textContent=M[m].d+(S.region||S.income?' · filtered':'');
+  renderSkyline(arr,m);
+  const max=d3.max(arr,c=>Math.abs(val(c,m)))||1;
+  const th=document.createElement('tr'); (m==='opp'?['#','Country','Region',M[m].l,'Barriers']:['#','Country','Region',M[m].l,'Opp.']).forEach((h,i)=>{const e=document.createElement('th'); e.textContent=h; if(i>=3) e.className='num'; if(i===2) e.classList.add('hide-sm'); th.appendChild(e);}); t.appendChild(th);
+  arr.forEach((c,i)=>{
+    const tr=document.createElement('tr'); tr.className='click'; tr.tabIndex=0; tr.onclick=()=>select(c.iso3); tr.onkeydown=e=>{if(e.key==='Enter')select(c.iso3);};
+    const a=document.createElement('td'); a.textContent=i+1;
+    const b=document.createElement('td'); b.textContent=c.n;
+    const r=document.createElement('td'); r.textContent=REG[c.reg]||''; r.className='hide-sm'; r.style.color='var(--muted)';
+    const v=document.createElement('td'); v.className='num'; const bc=document.createElement('div'); bc.className='barcell'; const bi=document.createElement('i'); bi.style.width=Math.max(4,60*Math.abs(val(c,m))/max)+'px'; const bs=document.createElement('span'); bs.textContent=fmt(val(c,m),M[m].u); bc.append(bi,bs); v.appendChild(bc);
+    const o=document.createElement('td'); o.className='num';
+    if(m==='opp'){ const hi=c.acc.flags.filter(x=>x.lvl==='high').length, md=c.acc.flags.filter(x=>x.lvl==='med').length; o.textContent=(hi?hi+' high ':'')+(md?md+' med':'')||'—'; if(c.acc.access.length) o.textContent+=' · ✓'; o.title='Barriers flagged; ✓ = preferential access'; }
+    else o.textContent=fmt(c.opp,'score');
+    tr.append(a,b,r,v,o); t.appendChild(tr);
+  });
+}
+
+function renderAll(){ buildTabs(); buildMetrics(); renderKPIs(); paintMap(); renderRank(); renderCommodities(); }
+
+/* ---------- search ---------- */
+function initSearch(){
+  const q=$('q'), sg=$('sugg');
+  q.oninput=()=>{
+    const s=q.value.trim().toLowerCase(); sg.textContent='';
+    if(!s){sg.style.display='none';return;}
+    S.data.filter(c=>c.n.toLowerCase().includes(s)||c.iso3.toLowerCase()===s).slice(0,8).forEach(c=>{
+      const b=document.createElement('button'); b.type='button'; b.textContent=c.n; b.onclick=()=>{ q.value=''; sg.style.display='none'; select(c.iso3); }; sg.appendChild(b);
+    });
+    sg.style.display=sg.children.length?'block':'none';
+  };
+  q.onkeydown=e=>{ if(e.key==='Enter'&&sg.firstChild){ sg.firstChild.click(); } if(e.key==='Escape'){ sg.style.display='none'; } };
+}
+
+/* ---------- product (HS) data ---------- */
+let HS=null;
+async function loadHS(){ if(!HS){ HS=await fetch('data/hs.json').then(r=>r.json()); } return HS; }
+function hsSearch(q){
+  q=q.trim().toLowerCase(); if(!q||!HS) return [];
+  if(/^\d{2,6}$/.test(q)) return HS.filter(h=>h[0].startsWith(q)).slice(0,10);
+  const words=q.split(/\s+/).filter(w=>w.length>2);
+  const scored=[];
+  for(const h of HS){ const d=h[1].toLowerCase(); let sc=0; for(const w of words){ if(d.includes(w)) sc+= (d.startsWith(w)?3:2); } if(sc){ sc+= h[0].length===6?1:0; scored.push([sc,h]); } }
+  return scored.sort((a,b)=>b[0]-a[0]).slice(0,10).map(x=>x[1]);
+}
+function initHS(){
+  const q=$('hsq'), sg=$('hssugg');
+  const show=list=>{ sg.textContent=''; list.forEach(h=>{ const b=el('button',null,h[0]+' · '+h[1]); b.type='button'; b.onclick=()=>{ sg.style.display='none'; q.value=''; pickHS(h); }; sg.appendChild(b); }); sg.style.display=list.length?'block':'none'; };
+  q.addEventListener('focus',async()=>{ await loadHS(); if(!q.value && $('product').value.trim()) show(hsSearch($('product').value)); });
+  q.addEventListener('input',async()=>{ await loadHS(); show(hsSearch(q.value)); });
+  q.addEventListener('keydown',e=>{ if(e.key==='Escape') sg.style.display='none'; if(e.key==='Enter'){ e.preventDefault(); if(sg.firstChild) sg.firstChild.click(); } });
+  $('product').addEventListener('blur',async()=>{ if(!S.prod&&$('product').value.trim()){ await loadHS(); const l=hsSearch($('product').value); if(l.length){ q.placeholder='Suggested: '+l[0][0]+' · '+l[0][1].slice(0,50)+'…'; } } });
+}
+function renderHSChip(){
+  const box=$('hschip'); box.textContent='';
+  if(!S.hs) return;
+  const c=el('span','hschip'); c.append(el('span',null,'HS '+S.hs[0]+' · '+S.hs[1].slice(0,70)+(S.hs[1].length>70?'…':'')));
+  const x=el('button',null,'×'); x.type='button'; x.setAttribute('aria-label','Clear product code'); x.onclick=()=>{ S.hs=null; S.prod=null; S.originExp=null; S.suppliers={}; renderHSChip(); computeOpp(); renderAll(); if(S.sel) renderProfile(); };
+  c.append(x); box.append(c);
+}
+async function pickHS(h){
+  S.hs=h; S.prod=null; S.originExp=null; S.suppliers={}; S.prodLoading=true; renderHSChip();
+  if(!$('product').value.trim()) $('product').value=h[1].split(/[;,]/)[0];
+  S.tab='prod'; S.metric='pimp'; renderAll();
+  const st=$('advStatus'); st.textContent='Loading live UN Comtrade data for HS '+h[0]+'… (first load of a product can take 10–30 seconds)';
+  try{
+    const r=await fetch('/api/product/importers?hs='+h[0]).then(r=>r.json());
+    if(r.error) throw new Error(r.error);
+    const by={}; r.rows.forEach(x=>by[x.iso3]=x);
+    S.prod={hs:h[0], label:h[1].split(/[;,]/)[0].slice(0,40), by, rows:r.rows, total:r.total, base_year:r.base_year, source:r.source, fetched_at:r.fetched_at};
+    st.textContent='Live trade data loaded: '+r.rows.length+' importing countries · '+r.source+(r.cached?' (cached '+new Date(r.fetched_at).toLocaleDateString('en-GB')+')':'');
+    fetch('/api/product/origin?hs='+h[0]+'&origin='+$('origin').value).then(r=>r.json()).then(o=>{ if(!o.error){ S.originExp=o; if(S.sel) renderProfile(); } }).catch(()=>{});
+  }catch(e){ st.textContent='Could not load product trade data: '+e.message; }
+  S.prodLoading=false; computeOpp(); renderAll(); if(S.sel) renderProfile();
+}
+function renderProduct(p,c){
+  if(!S.hs) return;
+  p.appendChild(el('div','sect','Product · HS '+S.hs[0]));
+  if(!S.prod){ p.appendChild(el('p','hint',S.prodLoading?'Loading live trade data…':'No product data loaded.')); return; }
+  const d=S.prod.by[c.iso3];
+  const gr=el('div','pgrid');
+  const tile=(l,v,r)=>{ const t=el('div','pm'); t.append(el('div','l',l), el('div','v',v), el('div','r',r||' ')); return t; };
+  const rk=d?rankOf(c,'pimp'):null;
+  gr.append(tile('Imports of product', d?fmt(d.value,'usd'):'—', d?(rk?'#'+rk[0]+' of '+rk[1]+' · ':'')+d.year:'not reported'),
+            tile('Growth p.a.', d&&d.cagr!=null?fmt(d.cagr,'pct'):'—', d&&d.base_year?'since '+d.base_year:''),
+            tile('Unit value', d&&d.uv?fmt(d.uv,'usdkg'):'—', 'average import price'),
+            tile('Exporter already sells here', originShare(c.iso3), S.originExp&&S.originExp.year?'reported '+S.originExp.year:''));
+  p.appendChild(gr);
+  const box=el('div'); box.id='supBox'; p.appendChild(box);
+  if(c.iso3!==$('origin').value){
+    const cached=S.suppliers[c.iso3];
+    if(cached) drawSuppliers(box,cached);
+    else { const b=el('button','btn ghost','Who supplies this market?'); b.type='button'; b.style.marginTop='8px'; b.onclick=()=>loadSuppliers(c.iso3,box); box.appendChild(b); }
+  }
+}
+function originShare(iso){
+  const o=S.originExp; if(!o||!o.destinations) return '—';
+  const d=o.destinations.find(x=>x.iso3===iso); return d?fmt(d.value,'usd'):'not in reported data';
+}
+async function loadSuppliers(iso,box){
+  box.textContent=''; box.appendChild(el('p','hint','Loading suppliers from UN Comtrade…'));
+  try{ const r=await fetch('/api/product/suppliers?hs='+S.hs[0]+'&market='+iso).then(r=>r.json()); if(r.error) throw new Error(r.error); S.suppliers[iso]=r; drawSuppliers(box,r); }
+  catch(e){ box.textContent=''; box.appendChild(el('p','hint','Could not load suppliers: '+e.message)); }
+}
+function drawSuppliers(box,r){
+  box.textContent='';
+  if(!r.suppliers||!r.suppliers.length){ box.appendChild(el('p','hint',r.note||'No supplier data reported.')); return; }
+  box.appendChild(el('div','sect','Who supplies this market ('+r.year+')'));
+  const origin=$('origin').value, top=r.suppliers.slice(0,8), mine=r.suppliers.find(x=>x.iso3===origin);
+  if(mine && !top.includes(mine)) top.push(mine);
+  top.forEach(x=>{
+    const row=el('div','sbar'+(x.iso3===origin?' me':''));
+    const nm=(S.byIso[x.iso3]||{}).n||x.iso3;
+    const bg=el('div','bg'); const i=el('i'); i.style.width=Math.min(100,x.share||0)+'%'; bg.appendChild(i);
+    row.append(el('span',null,nm), bg, el('span',null,(x.share!=null?x.share.toFixed(1)+'%':'')));
+    row.title=fmt(x.value,'usd')+(x.uv?' · '+fmt(x.uv,'usdkg'):'');
+    box.appendChild(row);
+  });
+  const t=el('p','hint','Total imports '+fmt(r.total,'usd')+(mine?'':' · your country not among reported suppliers')); box.appendChild(t);
+}
+
+/* ---------- AI (server-side analyst) ---------- */
+let samplePromise=null;
+function getSample(){ if(!samplePromise) samplePromise = (window.claude&&window.claude.use) ? window.claude.use('sample').catch(()=>null) : Promise.resolve(null); return samplePromise; }
+function compact(c){
+  const o={country:c.n, iso3:c.iso3, region:REG[c.reg], income:INC[c.inc], opportunity_score:c.opp==null?null:Math.round(c.opp)};
+  ['gdp','growth','gdppc','infl','imp','open','tariff','lpi','pop','cons','urban','net','renew','ghgpc'].forEach(m=>{ const v=val(c,m); if(v!=null) o[M[m].l+' ('+yr(c,m)+')']=fmt(v,M[m].u); });
+  if(c.rix!=null) o.regulatory_ease_index=Math.round(c.rix);
+  if(c.fin!=null) o.financial_stability_index=Math.round(c.fin);
+  { const f=fxOf(c); if(f){ o.currency=curOf(c); if(f.c1y!=null) o.currency_change_vs_usd_12m=fmt(f.c1y,'pctc'); if(f.vol!=null) o.currency_volatility_30d=fmt(f.vol,'pct'); } }
+  ['reserves','debt','cab','lend'].forEach(m=>{ const v=val(c,m); if(v!=null) o[M[m].l]=fmt(v,M[m].u); });
+  ['tprim','tmanf','clear'].forEach(m=>{ const v=val(c,m); if(v!=null) o[M[m].l]=fmt(v,M[m].u); });
+  if(S.prod){ const d=S.prod.by[c.iso3]; if(d){ o.product_imports=fmt(d.value,'usd')+' ('+d.year+')'; if(d.cagr!=null) o.product_growth_pa=fmt(d.cagr,'pct')+' since '+d.base_year; if(d.uv) o.unit_value_usd_per_kg=+d.uv.toFixed(2); } else o.product_imports='not reported'; }
+  if(c.acc){ if(c.acc.access.length) o.preferential_access=c.acc.access.map(x=>x.t); if(c.acc.flags.length) o.barriers_flagged=c.acc.flags.map(x=>x.t+' ['+x.lvl+']'); }
+  return o;
+}
+function parseJSON(t){ if(t&&typeof t==='object') return t; let s=String(t||''); const a=s.indexOf('{'); if(a<0) throw new Error('no data returned'); s=s.slice(a);
+  const b=s.lastIndexOf('}'); try{ return JSON.parse(s.slice(0,b+1)); }catch(e){}
+  /* reply was cut short: keep every complete item and close the brackets */
+  let st=[],inS=false,esc=false,cuts=[];
+  for(let i=0;i<s.length;i++){ const ch=s[i];
+    if(inS){ if(esc) esc=false; else if(ch==='\\') esc=true; else if(ch==='"') inS=false; continue; }
+    if(ch==='"') inS=true; else if(ch==='{') st.push('}'); else if(ch==='[') st.push(']');
+    else if(ch==='}'||ch===']'){ st.pop(); cuts.push([i+1,st.slice()]); if(!st.length) break; } }
+  for(let k=cuts.length-1;k>=0;k--){ const [p,rest]=cuts[k]; try{ const o=JSON.parse(s.slice(0,p)+rest.slice().reverse().join('')); o._partial=true; return o; }catch(e){} }
+  throw new Error('the reply was incomplete'); }
+async function ask(payload, statusEl){ const H=window.IDK_HOOKS; return (H&&H.ask) ? H.ask(askCore, payload, statusEl) : askCore(payload, statusEl); }
+async function askCore(payload, statusEl){
+  statusEl.textContent='iDINKRA analyst is working…';
+  try{
+    const res=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+    if(res.status===429){ statusEl.textContent='Too many analysis requests. Please wait a minute and try again.'; return null; }
+    if(!res.ok){ const j=await res.json().catch(()=>({})); throw new Error(j.error||('HTTP '+res.status)); }
+    const reader=res.body.getReader(), dec=new TextDecoder(); let text='';
+    for(;;){ const {done,value}=await reader.read(); if(done) break; text+=dec.decode(value,{stream:true}); statusEl.textContent='iDINKRA analyst is writing… ('+text.length+' characters)'; }
+    if(text.includes('[[error:')) throw new Error(text.split('[[error:')[1].replace(']]',''));
+    statusEl.textContent='';
+    return parseJSON(text);
+  }catch(e){
+    statusEl.textContent='The iDINKRA analyst could not finish this request ('+e.message+'). Please try again.';
+    return null;
+  }
+}
+function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+async function runAdvisor(ev){
+  ev.preventDefault();
+  const product=$('product').value.trim(); if(!product) return;
+  const origin=$('origin').value, oc=S.byIso[origin], reg=$('targetReg').value, notes=$('notes').value.trim();
+  computeOpp(); if(S.sel) renderProfile();
+  const cands=S.data.filter(c=>c.opp!=null&&(!reg||c.reg===reg)).sort((a,b)=>b.opp-a.opp).slice(0,20);
+  S.tab='opp'; S.metric='opp'; S.region=reg; $('regionF').value=reg; renderAll();
+  const out=$('advOut'); out.textContent='';
+  out.appendChild(el('div','sect','Shortlist after product, access & barrier screen (top 10)'));
+  const ol=el('div'); ol.style.fontSize='13px'; ol.style.color='#DDD8CC'; ol.style.lineHeight='1.7';
+  ol.textContent=cands.slice(0,10).map((c,i)=>(i+1)+'. '+c.n+' ('+Math.round(c.opp)+')').join('   ');
+  out.appendChild(ol);
+  if(!S.prod) out.appendChild(el('p','hint','Tip: choose a product code (HS) above to base the ranking on real imports of your product.'));
+  $('advBtn').disabled=true;
+  const payload={mode:'advisor', product, notes, origin:oc?oc.n:'', originIso:origin, region:reg?REG[reg]:'', emphasis:PRESETS[S.preset].l, cats:(S.cats||[]).join(', '),
+    hs:S.hs?S.hs[0]:null, hsDesc:S.hs?S.hs[1]:null, exporter:oc?compact(oc):{}, candidates:cands.map(compact),
+    originExports:S.originExp&&S.originExp.destinations?S.originExp.destinations.slice(0,10).map(d=>({to:(S.byIso[d.iso3]||{}).n||d.iso3, value:fmt(d.value,'usd'), share:d.share!=null?d.share.toFixed(1)+'%':null})):null};
+  const r=await ask(payload,$('advStatus'));
+  $('advBtn').disabled=false;
+  if(!r) return;
+  try{
+    out.appendChild(el('p','head',r.headline||'Recommended markets'));
+    if(r.summary) out.appendChild(el('p',null,r.summary));
+    const picked=(r.markets||[]).filter(m=>S.byIso[m.iso3]);
+    picked.forEach((m,i)=>{
+      const c=S.byIso[m.iso3], card=el('div','mk');
+      const t=el('div','t'); t.append(el('b',null,(i+1)+'. '+c.n), el('span','fit','Fit '+Math.round(m.fit||0))); card.appendChild(t);
+      const d=S.prod&&S.prod.by[c.iso3];
+      const meta=el('div','hint','Score '+fmt(c.opp,'score')+' · reg. ease '+fmt(c.rix,'score')+(d?' · product imports '+fmt(d.value,'usd')+(d.cagr!=null?' · '+fmt(d.cagr,'pct')+' p.a.':'')+(d.uv?' · '+fmt(d.uv,'usdkg'):''):' · imports '+fmt(val(c,'imp'),'usd'))); meta.style.marginTop='4px'; card.appendChild(meta);
+      const ch=el('div','chips'); c.acc.access.forEach(x=>ch.appendChild(el('span','lv ok',x.t))); c.acc.flags.filter(x=>x.lvl!=='info').forEach(x=>ch.appendChild(el('span','lv '+x.lvl,x.t))); if(ch.children.length) card.appendChild(ch);
+      const dl=el('dl'); [['Why',m.why],['Entry',m.entry],['Barriers',m.barriers],['Risks',m.risks]].forEach(([k,v])=>{ if(v){ dl.append(el('dt',null,k), el('dd',null,v)); } }); card.appendChild(dl);
+      const vb=el('button','btn ghost','View profile'); vb.type='button'; vb.style.marginTop='8px'; vb.style.minHeight='38px'; vb.style.padding='6px 12px'; vb.onclick=()=>select(c.iso3); card.appendChild(vb);
+      out.appendChild(card);
+    });
+    if(r.watch&&r.watch.length){ out.appendChild(el('div','sect','Watch-outs')); const u=el('ul','clean'); r.watch.forEach(w=>u.appendChild(el('li',null,w))); out.appendChild(u); }
+    if(r.next_steps&&r.next_steps.length){ out.appendChild(el('div','sect','Next steps')); const u=el('ul','clean'); r.next_steps.forEach(w=>u.appendChild(el('li',null,w))); out.appendChild(u); }
+    paintMap();
+  }catch(e){ $('advStatus').textContent='The iDINKRA analysis could not be read. Please try again.'; }
+}
+
+async function countryBrief(c){
+  const b=$('briefBtn'), st=$('briefStatus'), out=$('briefOut'); b.disabled=true; out.textContent='';
+  const product=$('product').value.trim(), oc=S.byIso[$('origin').value];
+  const sup=S.suppliers&&S.suppliers[c.iso3];
+  const payload={mode:'brief', country:c.n, iso3:c.iso3, product, origin:oc?oc.n:'', originIso:oc?oc.iso3:'', hs:S.hs?S.hs[0]:null, data:compact(c),
+    suppliers:sup&&sup.suppliers?sup.suppliers.slice(0,8).map(x=>({from:(S.byIso[x.iso3]||{}).n||x.iso3, share:x.share!=null?x.share.toFixed(1)+'%':null, unit_value:x.uv?+x.uv.toFixed(2):null})):null};
+  const r=await ask(payload,st); b.disabled=false; if(!r) return;
+  [['Economic','economic'],['Trade','trade'],['Market','market'],['Sustainability','sustainability'],['Regulatory','regulatory'],['Opportunity','opportunity'],['Caveats','caveats']].forEach(([h,k])=>{ if(r[k]){ out.appendChild(el('div','sect',h)); out.appendChild(el('p',null,r[k])); } });
+}
+
+/* ---------- finance: commodities, currencies ---------- */
+function comLatest(k){ const it=S.com&&S.com.items&&S.com.items[k]; if(!it||!it.s||!it.s.length) return null; return it.s[it.s.length-1][1]; }
+function comForHS(){ if(!S.hs||!S.com) return null; const h=S.hs[0]; for(const [k,it] of Object.entries(S.com.items||{})){ if((it.hs||[]).some(p=>h.startsWith(p))) return k; } return null; }
+function renderCommodities(){
+  const g=$('comGrid'); if(!g) return; g.textContent='';
+  if(!S.com||!S.com.items){ g.appendChild(el('p','hint','Commodity prices unavailable.')); return; }
+  const hl=comForHS();
+  const items=Object.entries(S.com.items).filter(([k,it])=>it.s&&it.s.length>1).sort((a,b)=>(a[0]===hl?-1:b[0]===hl?1:0));
+  items.forEach(([k,it])=>{
+    const s=it.s, last=s[s.length-1], prev12=s.length>12?s[s.length-13]:s[0], ch=prev12&&prev12[1]?100*(last[1]/prev12[1]-1):null;
+    const d=el('div','com'+(k===hl?' hl':''));
+    d.append(el('div','l',it.l+(k===hl?' · your product':'')));
+    d.append(el('div','v',(it.u&&it.u.startsWith('US$')?'$':'')+(last[1]>=100?Math.round(last[1]).toLocaleString('en-GB'):last[1].toFixed(2))));
+    const c=el('div','c'+(ch==null?'':(ch>=0?' up':' dn')),(ch==null?'':(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(1)+'% 12m · ')+(it.u||'')+' · '+last[0]); d.append(c);
+    const w=140,h=34, xs=d3.scaleLinear().domain([0,s.length-1]).range([2,w-2]), ys=d3.scaleLinear().domain(d3.extent(s,x=>x[1])).range([h-3,3]);
+    const sv=d3.create('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width','100%').attr('height',h).attr('role','img').attr('aria-label',it.l+' price trend');
+    sv.append('path').attr('d',d3.line().x((x,i)=>xs(i)).y(x=>ys(x[1]))(s)).attr('fill','none').attr('stroke',k===hl?'var(--gold)':'var(--purple2)').attr('stroke-width',1.6);
+    d.append(sv.node()); g.appendChild(d);
+  });
+  $('comHint').textContent='Monthly averages'+(S.com.updated?' · updated '+S.com.updated:'')+'. Information only, not investment advice.';
+}
+function initConverter(){
+  if(!S.fx||!S.fx.fx) return;
+  const names={}; S.data.forEach(c=>{ const k=curOf(c); if(k&&!names[k]) names[k]=c.n; });
+  names.USD='United States'; names.EUR='Euro area'; names.GBP='United Kingdom';
+  const codes=Object.keys(S.fx.fx).filter(k=>!['XAU','XAG'].includes(k)&&names[k]).sort();
+  const fill=sel=>{ const s=$(sel); s.textContent=''; codes.forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=k+' · '+names[k]; s.appendChild(o); }); };
+  fill('cvFrom'); fill('cvTo');
+  const oc=S.byIso[$('origin').value]; $('cvFrom').value='USD'; $('cvTo').value=(oc&&curOf(oc))||'GHS';
+  ['cvAmt','cvFrom','cvTo'].forEach(id=>$(id).addEventListener('input',convert));
+  convert();
+}
+function convert(){
+  const a=parseFloat($('cvAmt').value)||0, f=$('cvFrom').value, t=$('cvTo').value, F=S.fx.fx[f], T=S.fx.fx[t];
+  if(!F||!T){ $('cvOut').textContent='—'; return; }
+  const v=a/F.r*T.r;
+  $('cvOut').textContent=a.toLocaleString('en-GB')+' '+f+' = '+v.toLocaleString('en-GB',{maximumFractionDigits:2})+' '+t;
+  const cross1y = (F.c1y!=null&&T.c1y!=null)? 100*((1+T.c1y/100)/(1+F.c1y/100)-1) : null;
+  $('cvNote').textContent='1 '+f+' = '+fmt(T.r/F.r,'rate')+' '+t+' · rates of '+S.fx.date+(cross1y!=null?' · '+t+' '+(cross1y>=0?'gained ':'lost ')+Math.abs(cross1y).toFixed(1)+'% against '+f+' over 12 months':'');
+}
+function renderCurrency(p,c){
+  const k=curOf(c), f=fxOf(c); if(!k||!f) return;
+  const oc=S.byIso[$('origin').value], ok=oc?curOf(oc):null, of=oc?fxOf(oc):null;
+  p.appendChild(el('div','sect','Currency · '+k));
+  let txt='1 US$ = '+fmt(f.r,'rate')+' '+k+'. Over 12 months the '+k+' '+(f.c1y>=0?'rose ':'fell ')+Math.abs(f.c1y||0).toFixed(1)+'% against the dollar'+(f.vol!=null?'; 30-day volatility '+f.vol.toFixed(1)+'% a year.':'.');
+  if(ok&&of&&ok!==k&&c.iso3!==oc.iso3&&f.c1y!=null&&of.c1y!=null){
+    const cross=100*((1+f.c1y/100)/(1+of.c1y/100)-1);
+    txt+=' Against the exporter\'s '+ok+' it has '+(cross>=0?'strengthened ':'weakened ')+Math.abs(cross).toFixed(1)+'%, so goods priced in '+ok+' have become '+(cross>=0?'cheaper':'more expensive')+' for buyers here.';
+  }
+  p.appendChild(el('p','hint',txt));
+}
+async function loadFinance(){
+  try{ S.fx=await fetch('data/fx.json').then(r=>r.json()); }catch(e){ S.fx=null; }
+  try{ S.com=await fetch('data/commodities.json').then(r=>r.json()); }catch(e){ S.com=null; }
+  try{
+    const r=await fetch('/api/finance'); if(r.ok&&(r.headers.get('content-type')||'').includes('json')){ const j=await r.json();
+      if(j.fx&&j.fx.fx&&j.fx.date&&(!S.fx||j.fx.date>=S.fx.date)){ for(const [k,v] of Object.entries(j.fx.fx)){ const cur=S.fx.fx[k]||{}; const nv={...cur}; for(const [kk,vv] of Object.entries(v)){ if(vv!=null) nv[kk]=vv; } S.fx.fx[k]=nv; } S.fx.date=j.fx.date; }
+      if(j.commodities&&j.commodities.items){ S.com=S.com||{items:{}}; S.com.items={...S.com.items,...j.commodities.items}; S.com.updated=j.commodities.updated||S.com.updated; }
+    }
+  }catch(e){}
+}
+
+/* ---------- live data from the backend ---------- */
+async function mergeLive(){
+  try{
+    const r=await fetch('/api/indicators').then(r=>r.json());
+    if(!r||!r.rows) return 0; let n=0;
+    for(const [iso,codes] of Object.entries(r.rows)){ const c=S.byIso[iso]; if(!c) continue; for(const [k,v] of Object.entries(codes)){ const cur=c.v[k]; if(!cur||v[1]>=cur[1]){ c.v[k]=v; n++; } } }
+    S.liveAt=r.updated_at; return n;
+  }catch(e){ return 0; }
+}
+async function loadStatus(){
+  try{ const s=await fetch('/api/status').then(r=>r.json()); S.status=s;
+    const parts=[S.data.length+' countries and territories with data','World Bank WDI'+(s.world_bank&&s.world_bank.last_refresh?' · refreshed '+new Date(s.world_bank.last_refresh).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):' · snapshot'), 'UN Comtrade live'];
+    $('vintage').lastChild.textContent=parts.join(' · ');
+  }catch(e){}
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  try{
+    const [data, world] = await Promise.all([fetch('data/countries.json').then(r=>r.json()), fetch('data/world-110m.json').then(r=>r.json())]);
+    S.data=data; S.suppliers={}; data.forEach(c=>{ S.byNum[c.num]=c; S.byIso[c.iso3]=c; });
+    // selectors
+    const o=$('origin'); [...data].sort((a,b)=>a.n.localeCompare(b.n)).forEach(c=>{ const op=document.createElement('option'); op.value=c.iso3; op.textContent=c.n; o.appendChild(op); }); o.value='GHA';
+    const fill=(sel,obj,all)=>{ const s=$(sel); const a=document.createElement('option'); a.value=''; a.textContent=all; s.appendChild(a); Object.entries(obj).forEach(([k,v])=>{ const op=document.createElement('option'); op.value=k; op.textContent=v; s.appendChild(op); }); };
+    fill('targetReg',REG,'Worldwide'); fill('regionF',REG,'All regions'); fill('incomeF',INC,'All income groups');
+    $('regionF').onchange=e=>{ S.region=e.target.value; paintMap(); renderRank(); };
+    $('incomeF').onchange=e=>{ S.income=e.target.value; paintMap(); renderRank(); };
+    o.onchange=()=>{ computeOpp(); renderAll(); if(S.sel) renderProfile(); };
+    const pr=$('presets'); Object.entries(PRESETS).forEach(([k,p])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=p.l; b.setAttribute('aria-pressed',S.preset===k); b.onclick=()=>{ S.preset=k; [...pr.children].forEach(x=>x.setAttribute('aria-pressed',x===b)); computeOpp(); renderAll(); if(S.sel) renderProfile(); }; pr.appendChild(b); });
+    $('advForm').onsubmit=runAdvisor;
+    $('showOpp').onclick=()=>{ S.tab='opp'; S.metric='opp'; renderAll(); $('mapbox').scrollIntoView({behavior:'smooth',block:'center'}); };
+    await mergeLive();
+    await loadFinance();
+    computeReg(); computeFin(); computeOpp();
+    $('product').addEventListener('change',()=>{ computeOpp(); renderAll(); if(S.sel) renderProfile(); });
+    initHS();
+    o.addEventListener('change',()=>{ if(S.hs){ S.originExp=null; fetch('/api/product/origin?hs='+S.hs[0]+'&origin='+o.value).then(r=>r.json()).then(x=>{ if(!x.error){ S.originExp=x; if(S.sel) renderProfile(); } }).catch(()=>{}); } });
+    const years=d3.max(data,c=>d3.max(Object.values(c.v),x=>x[1]));
+    $('vintage').lastChild.textContent='World Bank WDI · '+data.length+' countries and territories with data · to '+years;
+    initStars();
+    initMap(world); initSearch(); renderAll(); renderProfile(); renderCommodities(); initConverter(); heroStats(); initReveal();
+    { const big=S.data.filter(c=>c.v.ny_gdp_mktp_cd&&c.oppBase!=null).sort((a,b)=>b.v.ny_gdp_mktp_cd[0]-a.v.ny_gdp_mktp_cd[0]).slice(0,40); const pick=big[Math.floor(Math.random()*big.length)]||S.byIso.GHA; select(pick.iso3,true); setTimeout(()=>{ stopSpin(); flyTo(pick.iso3); },400); }
+    initTour();
+    loadStatus();
+    window.IDK.ready=true; document.dispatchEvent(new Event('idk:ready'));
+  }catch(e){ $('vintage').lastChild.textContent='Could not load data.'; console.error(e); }
+}
+window.IDK={S,M,REG,INC,PRESETS,compact,val,fmt,select,filtered,computeOpp,renderAll,renderProfile,loadHS,hsSearch,pickHS};
+boot();
+})();
+</script>
+<script src="knowledge.js"></script>
+<script src="pro.js"></script>
+</body>
+</html>

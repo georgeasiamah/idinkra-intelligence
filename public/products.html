@@ -6,6 +6,12 @@
 <title>Ghana export products · iDINKRA Intelligence</title>
 <meta name="description" content="Market intelligence for Ghana and West Africa's main export products: buyer markets, standards and trade fairs.">
 <meta name="theme-color" content="#0D0F22">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ghana export products · iDINKRA Intelligence">
+<meta property="og:description" content="Market intelligence for Ghana and West Africa's main export products: buyer markets, standards and trade fairs.">
+<meta property="og:image" content="https://intel.idinkra.com/assets/images/social/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://intel.idinkra.com/assets/images/social/og-image.jpg">
 <link rel="icon" type="image/png" href="brand/favicon-32.png">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +44,8 @@ const mk=(t,c,x)=>{const e=document.createElement(t); if(c) e.className=c; if(x!
 let names={};
 fetch('data/countries.json').then(r=>r.json()).then(d=>{ (d.countries||d).forEach(c=>{ if(c.iso3) names[c.iso3]=c.n||c.name; }); }).catch(()=>{});
 function card(p){
-  const c=mk('article','card'); c.id=p.id;
+  const c=mk('article','card'); c.id=p.id; c.style.paddingTop='0'; c.style.overflow='hidden';
+  const im=mk('img'); im.src='assets/images/products/'+p.id+'.webp'; im.alt=p.n; im.width=1200; im.height=900; im.loading=(K.PRODUCTS.indexOf(p)<3)?'eager':'lazy'; im.style.cssText='max-width:none;width:calc(100% + 36px);margin:0 -18px 12px;aspect-ratio:4/3;object-fit:cover;display:block'; c.appendChild(im);
   c.append(mk('span','tag',K.FAMILIES[p.fam]?K.FAMILIES[p.fam].l:''), mk('span','tag','HS '+p.hs));
   const h=mk('h2',null,p.n); h.style.marginTop='6px'; c.appendChild(h);
   c.appendChild(mk('p',null,p.note));
@@ -57,7 +64,7 @@ function card(p){
   c.appendChild(mk('h3',null,'Meet buyers'));
   const fl=mk('ul'); fairs.forEach(f=>{ const li=mk('li'); const a=mk('a',null,f.t); a.href=f.url; a.target='_blank'; a.rel='noopener'; li.append(a, document.createTextNode(' — '+f.d)); fl.appendChild(li); }); c.appendChild(fl);
   const go=mk('a','btn','Analyse markets in the board'); go.style.marginTop='10px';
-  const upd=()=>{ go.href='index.html?hs='+p.hs+'&product='+encodeURIComponent(p.n)+'&origin='+orig.value; }; upd(); orig.addEventListener('change',upd);
+  const upd=()=>{ go.href='board.html?hs='+p.hs+'&product='+encodeURIComponent(p.n)+'&origin='+orig.value; }; upd(); orig.addEventListener('change',upd);
   c.appendChild(go);
   return c;
 }
