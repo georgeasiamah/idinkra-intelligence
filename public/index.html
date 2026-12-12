@@ -504,7 +504,7 @@ function computeReg(){
   comps.forEach(k=>ranks[k]=pctRanks(k,M[k].low));
   S.data.forEach(c=>{ const r=comps.map(k=>ranks[k].get(c.id)).filter(x=>x!=null); c.rix = r.length>=2 ? 100*d3.mean(r) : null; });
 }
-function currentCats(){ return window.IDK_RULES ? IDK_RULES.detect(($('product')&&$('product').value)||'') : []; }
+function currentCats(){ if(!window.IDK_RULES) return []; const pr=($('product')&&$('product').value)||''; const c=IDK_RULES.detect(pr); if(IDK_RULES.cbamSector&&S.hs&&IDK_RULES.cbamSector(S.hs[0])&&!c.includes('cbam')) c.push('cbam'); if(S.hs&&IDK_RULES.cbamSector&&!IDK_RULES.cbamSector(S.hs[0])){ const i=c.indexOf('cbam'); if(i>=0) c.splice(i,1); } return c; }
 function computeOpp(){
   let w = {...PRESETS[S.preset].w};
   if(S.prod){ w.pimp=w.imp+0.05; delete w.imp; w.pgrow=0.12; }

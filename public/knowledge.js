@@ -34,11 +34,13 @@ const FAMILIES = {
   fish:   {l:'Fish & seafood', hs:/^(03|1604|1605)/, re:/fish|tuna|shrimp|prawn|seafood/i},
   food:   {l:'Processed food & drink', hs:/^(16|17|19|20|21|22)/, re:/juice|sauce|snack|biscuit|beverage|drink|honey|jam|food/i},
   cosm:   {l:'Cosmetics & personal care', hs:/^(33|3401)/, re:/cosmetic|soap|lotion|skin|hair|beauty|black soap|cream/i},
+  metal:  {l:'Metals', hs:/^(72|73|76)/, re:/alumin(i)?um|\bsteel\b/i},
   text:   {l:'Textiles & apparel', hs:/^(5[0-9]|6[0-3]|64)/, re:/textile|apparel|garment|fabric|kente|clothing|shoe/i}
 };
 function families(product, hs){
   const out=[];
   for(const k in FAMILIES){ const f=FAMILIES[k]; if((hs&&f.hs.test(hs))||f.re.test(product||'')) out.push(k); }
+  if(window.IDK_RULES&&window.IDK_RULES.cbamSector&&window.IDK_RULES.cbamSector(hs, hs?'':product)) out.push('cbam');
   if(out.includes('shea')&&!/butter|cosmetic|soap|lotion|cream/i.test(product||'')&&hs!=='151590') { /* shea nuts: food/feed oilseed */ }
   if(out.some(k=>['cocoa','nuts','shea','fresh','flour','spice','fish','food'].includes(k))&&!out.includes('food')) out.push('foodgen');
   return out;
@@ -59,6 +61,9 @@ const ORIGIN_GH = {
   cocoa:[I('COCOBOD rules for cocoa','Raw cocoa beans are marketed through Ghana Cocoa Board (COCOBOD) channels; processors and exporters of cocoa products need the relevant COCOBOD licence and quality certification.','exporter','Ghana Cocoa Board')],
   nuts:[I('Tree Crops Development Authority (TCDA) registration','Cashew exporters, processors and buyers must register with the TCDA and obtain an export permit for each consignment.','exporter','Tree Crops Development Authority Act 2019 (Act 1010)')],
   shea:[I('Tree Crops Development Authority (TCDA) registration','Shea is a TCDA-regulated tree crop: register and obtain the export permit.','exporter','Tree Crops Development Authority Act 2019 (Act 1010)')],
+  cbamPlant:[I('Measure your plant\'s emissions','Set up a monitoring plan for direct (and, for cement and fertilisers, indirect) emissions per tonne of product, following the EU CBAM methodology. Without it, buyers must use EU default values with mark-ups, which usually cost more.','exporter','EU CBAM implementing rules on calculation methodology'),
+    I('Have emissions verified','From the definitive period, actual emissions must be verified by an accredited verifier before an EU importer can use them.','exporter','Regulation (EU) 2023/956 as amended'),
+    I('Record any carbon price paid','Document any carbon tax or ETS price paid in the country of production: it can be deducted from the CBAM bill.','exporter','Regulation (EU) 2023/956, Art. 9')],
   fresh:[I('Exporter and packhouse registration','Fresh-produce exporters and packhouses register with PPRSD; EU-bound horticulture is subject to Ghana\'s export inspection regime for plant health.','exporter','PPRSD (MoFA)')]
 };
 
@@ -89,6 +94,12 @@ const MARKET = {
       I('EU Responsible Person and safety report','Cosmetics need an EU-based Responsible Person, a Cosmetic Product Safety Report and a Product Information File.','importer','Regulation (EC) 1223/2009'),
       I('CPNP notification','Notify each product on the Cosmetic Products Notification Portal before sale; label in the local language with INCI ingredients.','importer','Regulation (EC) 1223/2009')
     ],
+    cbam:[
+      I('Authorised CBAM declarant','The EU importer must hold authorised CBAM declarant status to import CBAM goods, unless it imports less than 50 tonnes a year of cement, iron and steel, fertilisers and aluminium combined (hydrogen and electricity have no threshold).','importer','Regulation (EU) 2023/956 as amended by Regulation (EU) 2025/2083'),
+      I('Embedded emissions data per shipment','Supply the importer with emissions per tonne for each installation and production route, ideally verified actual values; otherwise EU default values apply.','exporter','Regulation (EU) 2023/956'),
+      I('Certificates and annual declaration','Certificates for 2026 imports are bought from February 2027 and surrendered with the annual declaration by 30 September 2027; from 2027 importers hold certificates for at least 50% of embedded emissions each quarter.','importer','Regulation (EU) 2023/956 as amended'),
+      I('Price the CBAM cost into contracts','Agree who bears the CBAM cost (Incoterms and price clauses) and share emissions data that lowers it. The payable share rises each year as EU free allocation is phased out to 2034.','buyer','Commercial practice')
+    ],
     text:[I('Textile labelling and chemicals','Fibre-composition labelling and REACH chemical restrictions (e.g. azo dyes).','importer','Regulation (EU) 1007/2011; REACH')]
   },
   UK:{
@@ -101,6 +112,10 @@ const MARKET = {
       I('Buyer food-safety certification','UK retailers expect BRCGS or another GFSI-benchmarked standard.','buyer','Private standard')
     ],
     fresh:[I('Phytosanitary certificate','Most fresh produce needs a phytosanitary certificate and is risk-categorised for checks.','exporter','UK plant health rules')],
+    cbam:[
+      I('UK CBAM registration and returns','From 1 January 2027, UK importers bringing in £50,000 or more a year of in-scope aluminium, cement, fertiliser, hydrogen, and iron and steel goods register with HMRC and pay CBAM quarterly on embodied emissions at the published sector rate.','importer','UK CBAM legislation'),
+      I('Embodied emissions evidence','Provide verified actual emissions to cut the UK CBAM bill versus default values; overseas carbon prices paid can be relieved.','exporter','UK CBAM legislation')
+    ],
     cosm:[I('UK Responsible Person and SCPN','Cosmetics need a UK Responsible Person, a safety report and notification on the Submit Cosmetic Product Notification service.','importer','UK Cosmetics Regulation (Schedule 34)')]
   },
   US:{
@@ -155,6 +170,7 @@ function checklist(target, exporter, product, hs){
     add('Ghana (export side)', ORIGIN_GH.all);
     fams.forEach(f=>add('Ghana (export side)', ORIGIN_GH[f]));
   }
+  if(fams.includes('cbam')&&(g==='EU'||g==='UK')) add('Your production plant (CBAM)', ORIGIN_GH.cbamPlant);
   const m = MARKET[g]||{};
   fams.forEach(f=>add(GROUP_LABEL[g], m[f]));
   // de-duplicate by title
@@ -190,6 +206,7 @@ const FAIRS = {
   fish:[L('Seafood Expo Global (Barcelona)','Leading seafood trade fair.','https://www.seafoodexpo.com/global/')],
   food:[L('Gulfood (Dubai)','Large food trade fair.','https://www.gulfood.com/'),L('Summer Fancy Food Show (New York)','Specialty food fair for US buyers.','https://www.specialtyfood.com/')],
   cosm:[L('in-cosmetics Global','Personal-care ingredients fair.','https://www.in-cosmetics.com/global/'),L('Cosmoprof Worldwide (Bologna)','Beauty industry trade fair.','https://www.cosmoprof.com/')],
+  metal:[L('ALUMINIUM (Düsseldorf)','Leading aluminium industry trade fair, held every two years.','https://www.aluminium-exhibition.com/'),L('Made in Steel (Milan)','Steel supply-chain conference and exhibition.','https://www.madeinsteel.it/en/')],
   text:[L('Texworld / Apparel Sourcing (Paris)','Fabric and apparel sourcing fair.','https://texworld-paris.fr.messefrankfurt.com/')],
   any:[L('GEXPO Ghana Export & SME Fair (Accra)','Ghana\'s export and SME fair, first held November 2026.','https://www.gepaghana.org/'),L('Intra-African Trade Fair','Afreximbank\'s continental trade fair.','https://www.intrafricantradefair.com/')]
 };
@@ -214,8 +231,38 @@ const PRODUCTS = [
   {id:'mango', n:'Mangoes (fresh or dried)', hs:'080450', fam:'fresh', note:'Fresh mangoes face fruit-fly controls; dried mango is an easier route into European retail and health-food channels.', watch:['Fruit-fly controls and plant-health checks','Sulphite labelling for dried fruit']},
   {id:'cassava-flour', n:'Cassava flour and gari', hs:'110620', fam:'flour', note:'Diaspora markets in the UK, US and Europe and regional demand across West Africa. High-quality cassava flour also sells as a gluten-free ingredient.', watch:['Cyanide (hydrocyanic acid) limits for cassava products','Labelling and allergen rules','ECOWAS and AfCFTA origin for regional trade']},
   {id:'ginger', n:'Ginger (fresh or dried)', hs:'091011', fam:'spice', note:'Demand for dried and organic ginger in Europe and the Middle East is rising. Consistent drying and cleaning are the main quality issues.', watch:['Residue and contaminant testing','Organic certification','Moisture control']},
+  {id:'aluminium', n:'Unwrought aluminium', hs:'760110', fam:'metal', note:'Ghana has a primary smelter and a downstream aluminium industry. Hydropower-based smelting gives a lower carbon footprint than coal-based supply, which matters as carbon border taxes phase in.', watch:['EU CBAM since 1 Jan 2026 and UK CBAM from 1 Jan 2027','Verified emissions data for each shipment','Rules of origin for duty-free access']},
   {id:'black-soap', n:'African black soap', hs:'340111', fam:'cosm', note:'Popular in natural-beauty retail in the UK, US and Europe. Selling finished products means meeting cosmetics rules in each market.', watch:['EU/UK Responsible Person and notification','US MoCRA listing','Ingredient (INCI) labelling']}
 ];
 
-window.IDK_KB = {REVIEWED, group, GROUP_LABEL, families, FAMILIES, checklist, leads, PRODUCTS};
+/* CBAM cost estimator. Indicative only: actual EU liability uses verified or default values per
+   installation and deducts free allocation by product benchmark, so plants above benchmark pay more. */
+const CBAM = {
+  eurPrice: 85, priceNote: 'EU ETS allowance price, approx. Dec 2026: edit to the current price',
+  freeShare: {2026:.975, 2027:.95, 2028:.90, 2029:.775, 2030:.515, 2031:.39, 2032:.265, 2033:.14, 2034:0},
+  sectors: {
+    steel:{l:'Iron & steel', v:1.9, u:'t', note:'tCO2e per tonne; blast-furnace route about 2.2, electric-arc about 0.5'},
+    aluminium:{l:'Aluminium', v:1.7, u:'t', note:'tCO2e per tonne, direct emissions of primary aluminium; recycled far lower'},
+    cement:{l:'Cement', v:0.6, u:'t', note:'tCO2e per tonne of grey cement including electricity; clinker about 0.85'},
+    fertiliser:{l:'Fertilisers', v:2.0, u:'t', note:'tCO2e per tonne; ammonia about 2.4, varies by product and process'},
+    hydrogen:{l:'Hydrogen', v:10, u:'t', note:'tCO2e per tonne of grey hydrogen from natural gas'},
+    electricity:{l:'Electricity', v:0.5, u:'MWh', note:'tCO2e per MWh; depends on the grid mix'}
+  },
+  ukRate: {steel:9.69, aluminium:9.79, cement:8.78, fertiliser:1.45, hydrogen:9.24}, // £ per tCO2e, GOV.UK illustrative rates, subject to change before 1 Jan 2027
+  calc(o){
+    const S=this.sectors[o.sector]; if(!S) return null;
+    const E=Math.max(0,+o.qty||0)*Math.max(0,+o.intensity||0);
+    if(o.market==='UK'){
+      const r=this.ukRate[o.sector]; if(r==null) return {emissions:E, notCovered:true};
+      const paidGBP=Math.max(0,+o.paid||0)*0.86;
+      const pay=E*Math.max(0,r-paidGBP);
+      return {emissions:E, payable:pay, full:null, perUnit:o.qty?pay/o.qty:0, cur:'£', year:Math.max(2027,o.year||2027)};
+    }
+    const yr=Math.min(2034,Math.max(2026,o.year||2026)), net=Math.max(0,(+o.price||this.eurPrice)-Math.max(0,+o.paid||0));
+    const share=1-(this.freeShare[yr]??0), pay=E*net*share, full=E*net;
+    return {emissions:E, payable:pay, full, perUnit:o.qty?pay/o.qty:0, fullPerUnit:o.qty?full/o.qty:0, share, cur:'€', year:yr};
+  }
+};
+
+window.IDK_KB = {CBAM, REVIEWED, group, GROUP_LABEL, families, FAMILIES, checklist, leads, PRODUCTS};
 })();

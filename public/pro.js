@@ -155,6 +155,61 @@ function leadsEl(c){
   return det;
 }
 
+/* ---------- CBAM estimator ---------- */
+STATE.cbam = {qty:1000, intensity:null, paid:0, price:KB.CBAM.eurPrice, year:2026};
+function cbamCtx(c){
+  const f=(c.acc&&c.acc.flags||[]).find(x=>x.cbam); if(!f) return null;
+  const sector=window.IDK_RULES.cbamSector(hs()||null, hs()?'':product()); if(!sector) return null;
+  return {market:f.cbam, sector};
+}
+function cbamInputs(sector){ const I=STATE.cbam; return {...I, intensity: I.intensity!=null&&I.sector===sector ? I.intensity : KB.CBAM.sectors[sector].v}; }
+const money=(cur,v)=>cur+(v>=1e6?(v/1e6).toFixed(2)+'m':v>=1e4?Math.round(v/1e3)+'k':Math.round(v).toLocaleString('en-GB'));
+function cbamEl(c){
+  const ctx=cbamCtx(c); if(!ctx) return null;
+  const sec=KB.CBAM.sectors[ctx.sector];
+  const det=document.createElement('details'); det.className='kb'; det.open=true;
+  const sm=document.createElement('summary'); sm.textContent=(ctx.market==='UK'?'UK':'EU')+' CBAM cost estimator · '+sec.l; det.appendChild(sm);
+  const grid=mk('div'); grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px';
+  const I=cbamInputs(ctx.sector);
+  const field=(lbl,key,val,step)=>{ const w=mk('label'); w.style.cssText='font-size:11px;color:var(--muted)'; w.textContent=lbl; const i=mk('input','in'); i.type='number'; i.min='0'; i.step=step||'any'; i.value=val; i.style.marginTop='3px'; i.oninput=()=>{ STATE.cbam[key]=+i.value; if(key==='intensity') STATE.cbam.sector=ctx.sector; draw(); }; w.appendChild(i); grid.appendChild(w); return i; };
+  field('Quantity per year ('+(sec.u==='MWh'?'MWh':'tonnes')+')','qty',I.qty,'1');
+  field('Emissions intensity','intensity',I.intensity,'0.01');
+  field('Carbon price already paid at origin (€/tCO2e)','paid',I.paid,'1');
+  if(ctx.market==='EU'){
+    field('EU carbon price (€/tCO2e)','price',I.price,'1');
+    const w=mk('label'); w.style.cssText='font-size:11px;color:var(--muted)'; w.textContent='Import year'; const sl=mk('select','in'); sl.style.marginTop='3px';
+    for(let y=2026;y<=2034;y++){ const o=mk('option',null,String(y)); o.value=y; if(y===I.year) o.selected=true; sl.appendChild(o); }
+    sl.onchange=()=>{ STATE.cbam.year=+sl.value; draw(); }; w.appendChild(sl); grid.appendChild(w);
+  }
+  det.appendChild(grid);
+  det.appendChild(mk('p','hint',sec.note+'. Use your verified figure if you have one.'));
+  const out=mk('div'); out.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px'; det.appendChild(out);
+  const note=mk('p','hint'); det.appendChild(note);
+  function tile(l,v,r){ const t=mk('div','pm'); t.append(mk('div','l',l), mk('div','v',v), mk('div','r',r||' ')); return t; }
+  function draw(){
+    const r=KB.CBAM.calc({...cbamInputs(ctx.sector), sector:ctx.sector, market:ctx.market}); out.textContent='';
+    if(!r) return;
+    if(r.notCovered){ out.appendChild(tile('Status','Not covered','UK CBAM excludes electricity')); return; }
+    out.append(tile('Embedded emissions', Math.round(r.emissions).toLocaleString('en-GB')+' t', 'CO2e per year'),
+               tile(ctx.market==='UK'?'UK CBAM per year':'Payable for '+r.year, money(r.cur,r.payable), ctx.market==='UK'?'at illustrative sector rate':(+(r.share*100).toFixed(1))+'% of emissions charged'),
+               tile('Per '+(sec.u==='MWh'?'MWh':'tonne'), r.cur+r.perUnit.toFixed(2), ctx.market==='EU'?'rising to '+r.cur+r.fullPerUnit.toFixed(0)+' by 2034':'from 1 Jan 2027'));
+    const d=S.prod&&S.prod.by[c.iso3];
+    note.textContent=(ctx.market==='EU'
+      ? 'Indicative. The EU charge is phased in as free allocation falls (2.5% of emissions charged in 2026, 100% from 2034); actual liability deducts free allocation by product benchmark, so plants above benchmark pay more, and EU default values carry mark-ups. Importers below 50 t a year of covered goods are exempt.'
+      : 'Indicative, using GOV.UK illustrative sector rates (£ per tCO2e, already net of UK free allowances; final rates are set quarterly from 1 Jan 2027). Importers below £50,000 a year are exempt.')
+      +(d&&d.uv?' Average import price here: about $'+Math.round(d.uv*1000).toLocaleString('en-GB')+' per tonne.':'');
+  }
+  draw();
+  return det;
+}
+function cbamForReport(c){
+  const ctx=cbamCtx(c); if(!ctx) return null;
+  const inp={...cbamInputs(ctx.sector), sector:ctx.sector, market:ctx.market};
+  const r=KB.CBAM.calc(inp); if(!r||r.notCovered) return null;
+  const sec=KB.CBAM.sectors[ctx.sector];
+  return {market:ctx.market, sector:sec.l, unit:sec.u, qty:inp.qty, intensity:inp.intensity, paid:inp.paid, price:inp.price, ...r};
+}
+
 /* ---------- reports and CSV ---------- */
 function compactSafe(c){ try{ return compact(c); }catch(e){ return {country:c.n, iso3:c.iso3}; } }
 function brandForReport(){ return STATE.brand ? {name:STATE.brand.name, title:STATE.brand.title||'', logo:STATE.brand.logo||'', accent:STATE.brand.accent||''} : null; }
@@ -170,7 +225,7 @@ function marketBlock(c){
     access:(c.acc&&c.acc.access)||[], flags:(c.acc&&c.acc.flags)||[],
     product:d?{value:d.value, year:d.year, cagr:d.cagr, base_year:d.base_year, uv:d.uv}:null,
     suppliers:(S.suppliers&&S.suppliers[c.iso3]&&S.suppliers[c.iso3].suppliers)?{year:S.suppliers[c.iso3].year,total:S.suppliers[c.iso3].total,list:S.suppliers[c.iso3].suppliers.slice(0,8).map(x=>({...x,name:(S.byIso[x.iso3]||{}).n||x.iso3}))}:null,
-    checklist:KB.checklist(c.iso3, origin, prod, hs()), leads:KB.leads(c.iso3, prod, hs())};
+    checklist:KB.checklist(c.iso3, origin, prod, hs()), leads:KB.leads(c.iso3, prod, hs()), cbam:cbamForReport(c)};
 }
 function baseReport(){
   const oc=S.byIso[$('origin').value];
@@ -210,7 +265,7 @@ function extendProfile(){
     const p=$('profile'); if(!c) return;
     const brief=$('briefBtn'), anchor=brief?brief.parentElement:null;
     const frag=document.createDocumentFragment();
-    if(c.iso3!==$('origin').value){ frag.appendChild(checklistEl(c)); frag.appendChild(leadsEl(c)); }
+    if(c.iso3!==$('origin').value){ const cb=cbamEl(c); if(cb) frag.appendChild(cb); frag.appendChild(checklistEl(c)); frag.appendChild(leadsEl(c)); }
     const tools=mk('div','tools'); const rb=mk('button','btn ghost','Download market report (PDF)'); rb.type='button'; rb.onclick=()=>countryReport(c); tools.appendChild(rb);
     frag.appendChild(tools);
     if(anchor) p.insertBefore(frag, anchor); else p.appendChild(frag);

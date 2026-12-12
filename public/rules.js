@@ -25,10 +25,32 @@ const CATS = [
   {id:'digi', l:'Digital / data service', re:/software|\bapp\b|fintech|platform|saas|digital|\bdata\b|edtech|\bai\b|artificial intelligence|online|e-?commerce|analytics/i},
   {id:'fin', l:'Financial service', re:/fintech|payment|bank|lending|loan|insurance|crypto|remittance|wallet/i},
   {id:'ai', l:'AI system', re:/\bai\b|artificial intelligence|machine learning/i},
+  {id:'cbam', l:'CBAM good (carbon border tax)', re:/\bsteel\b|\biron\b|pig iron|ferro-?alloy|alumin(i)?um|\bcement\b|clinker|fertili[sz]er|\burea\b|ammonia|ammonium nitrate|nitric acid|\bhydrogen\b/i},
   {id:'mine', l:'Minerals & metals', re:/gold|\btin\b|tantalum|tungsten|coltan|diamond|mineral|\bore\b|lithium|bauxite|manganese/i},
   {id:'pharm', l:'Health product', re:/pharma|medicine|drug|herbal|supplement|medical|device|vaccine|nutraceutical/i},
   {id:'serv', l:'Service', re:/consult|service|training|education|tutoring|logistics|tourism|software|saas|app\b/i}
 ];
+/* CBAM scope by HS code (EU Annex I; scrap 7204/7602 excluded). Returns sector or null. */
+const CBAM_HS = [
+  ['steel', /^(260112|7201|7202|7203|7205|720[6-9]|721\d|722\d|730[1-9]|731[01]|7318|7326)/],
+  ['aluminium', /^(7601|760[3-9]|761[0-4]|7616)/],
+  ['cement', /^(250700|2523)/],
+  ['fertiliser', /^(2808|2814|283421|3102|3105)/],
+  ['hydrogen', /^280410/],
+  ['electricity', /^2716/]
+];
+function cbamSector(hs, product){
+  if(hs){ if(/^310560/.test(hs)) return null; for(const [k,re] of CBAM_HS) if(re.test(hs)) return k; return null; }
+  const p=product||'';
+  if(/alumin(i)?um/i.test(p)) return 'aluminium';
+  if(/\bcement\b|clinker/i.test(p)) return 'cement';
+  if(/fertili[sz]er|\burea\b|ammonia|ammonium nitrate|nitric acid/i.test(p)) return 'fertiliser';
+  if(/\bhydrogen\b/i.test(p)) return 'hydrogen';
+  if(/\bsteel\b|\biron\b|ferro-?alloy/i.test(p)) return 'steel';
+  return null;
+}
+const CBAM_EU_EXEMPT = new Set(['NOR','ISL','LIE','CHE']);
+const CBAM_UK_EXEMPT_FROM_2027 = (iso)=> EU.has(iso)||CBAM_EU_EXEMPT.has(iso);
 function detect(product){ return CATS.filter(c=>c.re.test(product||'')).map(c=>c.id); }
 
 /* Barriers for a target market (iso3) given product categories and exporter (iso3).
@@ -77,6 +99,12 @@ function assess(target, exporter, cats, exporterIncome){
   }
   if(has('pharm')) f.push({lvl:strict?'high':'med',t:'Product registration',d:'Marketing authorisation or notification with the national health-products regulator before sale.',p:strict?8:5});
 
+  // carbon border adjustment (CBAM)
+  if(has('cbam')){
+    if(isEU && !EU.has(exporter) && !CBAM_EU_EXEMPT.has(exporter)) f.push({lvl:'med',t:'EU CBAM (carbon border tax)',d:'Definitive since 1 Jan 2026: EU importers of steel, aluminium, cement, fertilisers, hydrogen and electricity must be authorised declarants and buy certificates for embedded emissions (first surrender for 2026 imports by 30 Sep 2027). The cost is phased in as EU free allocation falls to zero by 2034. Verified emissions data lower the bill versus default values. See the CBAM estimator below.',p:8,cbam:'EU'});
+    if(target==='GBR' && !CBAM_UK_EXEMPT_FROM_2027(exporter)) f.push({lvl:'med',t:'UK CBAM from 1 Jan 2027',d:'UK carbon border tax on aluminium, cement, fertiliser, hydrogen, and iron and steel imports, charged per tonne of embodied emissions at a quarterly sector rate based on the UK ETS price net of free allowances. Applies to importers bringing in £50,000 or more a year. Goods from the EU, EEA and Switzerland are exempt.',p:4,cbam:'UK'});
+  }
+
   // current US tariff regime (goods)
   if(target==='USA' && goods){
     f.push({lvl:'med',t:'Extra US tariffs',d:'Since 24 Jul 2026 the US applies Section 301 duties of 10–12.5% on imports from 60 economies, on top of normal tariffs. Our tariff figures (2022) do not include this; check if your country is covered.',p:5});
@@ -105,5 +133,5 @@ function assess(target, exporter, cats, exporterIncome){
   const penalty=d3.sum(f,x=>x.p), bonus=d3.sum(a,x=>x.b);
   return {flags:f, access:a, penalty, bonus};
 }
-window.IDK_RULES = {detect, assess, CATS, reviewed:'17 Nov 2026'};
+window.IDK_RULES = {detect, assess, CATS, cbamSector, reviewed:'12 Dec 2026'};
 })();

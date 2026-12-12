@@ -132,6 +132,17 @@ R.markets.forEach((m,idx)=>{
     m.access.forEach(x=>{ const f=mk('div','flag'); f.append(mk('span','lv ok','ACCESS'), mk('b',null,x.t)); f.appendChild(mk('div',null,x.d)); s.appendChild(f); });
     m.flags.forEach(x=>{ const f=mk('div','flag'); f.append(mk('span','lv '+x.lvl,{high:'HIGH',med:'MEDIUM',info:'NOTE'}[x.lvl]||''), mk('b',null,x.t)); f.appendChild(mk('div',null,x.d)); s.appendChild(f); });
   }
+  if(m.cbam){
+    const k=m.cbam, cur=k.cur, fx=v=>cur+Math.round(v).toLocaleString('en-GB');
+    s.appendChild(mk('h3',null,(k.market==='UK'?'UK':'EU')+' carbon border tax (CBAM) estimate'));
+    const t=mk('table'); const tb=mk('tbody');
+    const rows=[['Sector',k.sector],['Quantity per year',k.qty.toLocaleString('en-GB')+' '+(k.unit==='MWh'?'MWh':'tonnes')],['Emissions intensity used',k.intensity+' tCO2e per '+(k.unit==='MWh'?'MWh':'tonne')],['Embedded emissions',Math.round(k.emissions).toLocaleString('en-GB')+' tCO2e'],
+      k.market==='EU'?['Payable for '+k.year+' imports ('+(+(k.share*100).toFixed(1))+'% of emissions charged)',fx(k.payable)]:['UK CBAM per year (illustrative rate)',fx(k.payable)],
+      ['Cost per '+(k.unit==='MWh'?'MWh':'tonne'),cur+k.perUnit.toFixed(2)]];
+    if(k.market==='EU') rows.push(['Full exposure from 2034 (at €'+k.price+'/tCO2e)',fx(k.full)+' ('+cur+k.fullPerUnit.toFixed(0)+' per tonne)']);
+    rows.forEach(([a,b])=>{ const tr=mk('tr'); tr.append(mk('td',null,a), mk('td','n',b)); tb.appendChild(tr); }); t.appendChild(tb); s.appendChild(t);
+    s.appendChild(mk('div','meta',k.market==='EU'?'Indicative: EU liability deducts free allocation by product benchmark and uses verified or default emissions per installation; carbon price paid at origin ('+(k.paid||0)+' €/t) deducted.':'Indicative: GOV.UK illustrative sector rates, net of UK free allowances; final rates set quarterly from 1 January 2027.'));
+  }
   if(m.suppliers&&m.suppliers.list&&m.suppliers.list.length){
     s.appendChild(mk('h3',null,'Who supplies this market ('+m.suppliers.year+')'));
     const t=mk('table'); t.innerHTML='<thead><tr><th>Supplier</th><th>Value</th><th>Share</th></tr></thead>'; const tb=mk('tbody');
